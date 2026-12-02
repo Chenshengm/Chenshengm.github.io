@@ -74,7 +74,6 @@
   }
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
-    try { localStorage.setItem("xqt-theme", t); } catch (e) {}
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "dark" ? "#17212b" : "#eff3f4");
     var btn = document.querySelector(".theme-toggle");
@@ -83,6 +82,7 @@
   }
   function toggleTheme(e) {
     var next = currentTheme() === "dark" ? "light" : "dark";
+    window.rememberSiteTheme(next);
     if (!document.startViewTransition || reduceMotion) return applyTheme(next);
 
     // 以按钮为圆心，像天色慢慢换过去

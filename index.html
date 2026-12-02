@@ -12,15 +12,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts/lxgw-wenkai-screen/result.css">
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem("xqt-theme"); } catch (e) {}
-      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", t);
-      document.documentElement.classList.add("js");
-    })();
-  </script>
+  <script src="assets/js/theme.js"></script>
 </head>
 <body class="page-home">
   <a class="skip" href="#main">跳到正文</a>

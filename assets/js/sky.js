@@ -92,7 +92,7 @@
       this.gctx = this.g.getContext("2d");
       el.appendChild(this.g);
       this.fog = document.createElement("canvas");
-      this.fctx = this.fog.getContext("2d");
+      this.fctx = this.fog.getContext("2d", { willReadFrequently: true });
       this.fs = 0.5; // 雾层用半分辨率，天然柔和也更省
     }
 
@@ -150,12 +150,6 @@
     this.pal = PALETTES[name] || PALETTES.light;
     var pal = this.pal;
     this.sprites = [11, 23, 37, 51].map(function (seed) { return makeCloud(pal, seed); });
-    if (this.fctx && this.fog.width) {
-      this.fctx.globalCompositeOperation = "source-in";
-      this.fctx.fillStyle = rgba(pal.fog, 1);
-      this.fctx.fillRect(0, 0, this.fog.width, this.fog.height);
-      this.fctx.globalCompositeOperation = "source-over";
-    }
     if (!silent) this.render();
   };
 
@@ -252,7 +246,7 @@
     var f = this.fctx;
     f.globalCompositeOperation = "source-over";
     f.globalAlpha = a;
-    f.fillStyle = rgba(this.pal.fog, 1);
+    f.fillStyle = "#fff";
     f.fillRect(0, 0, this.fog.width, this.fog.height);
     f.globalAlpha = 1;
   };
@@ -269,15 +263,14 @@
     f.globalCompositeOperation = "source-over";
   };
   Sky.prototype.wipeTo = function (x, y, r, fresh) {
-    if (fresh || !this.last) {
-      this.last = { x: x, y: y };
-      this.erase(x, y, r, 0.5);
-      if (!this.running) this.renderGlass();
-      return;
+    var from = !fresh && this.last ? this.last : { x: x, y: y };
+    var dx = x - from.x, dy = y - from.y, dist = Math.hypot(dx, dy);
+    // 长笔划分段，只读取画笔附近的像素。
+    var steps = Math.max(1, Math.ceil(dist / (r * 4)));
+    for (var i = 0; i < steps; i++) {
+      this.wipeSegment(from.x + dx * i / steps, from.y + dy * i / steps,
+        from.x + dx * (i + 1) / steps, from.y + dy * (i + 1) / steps, r);
     }
-    var dx = x - this.last.x, dy = y - this.last.y, dist = Math.hypot(dx, dy);
-    var steps = Math.ceil(dist / (r * 0.3));
-    for (var i = 1; i <= steps; i++) this.erase(this.last.x + (dx * i) / steps, this.last.y + (dy * i) / steps, r, 0.5);
     this.last = { x: x, y: y };
     this.wiped += dist;
     // 擦过的地方，水珠会被抹掉
@@ -287,6 +280,29 @@
     }
     if (this.opts.onWipe) this.opts.onWipe(this.wiped);
     if (!this.running) this.render();
+  };
+
+  Sky.prototype.wipeSegment = function (ax, ay, bx, by, radius) {
+    ax *= this.fs; ay *= this.fs; bx *= this.fs; by *= this.fs; radius *= this.fs;
+    var left = Math.max(0, Math.floor(Math.min(ax, bx) - radius));
+    var top = Math.max(0, Math.floor(Math.min(ay, by) - radius));
+    var width = Math.min(this.fog.width, Math.ceil(Math.max(ax, bx) + radius)) - left;
+    var height = Math.min(this.fog.height, Math.ceil(Math.max(ay, by) + radius)) - top;
+    if (width <= 0 || height <= 0) return;
+    var patch = this.fctx.getImageData(left, top, width, height);
+    var dx = bx - ax, dy = by - ay, lengthSq = dx * dx + dy * dy;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        var px = left + x + 0.5 - ax, py = top + y + 0.5 - ay;
+        var t = lengthSq ? clamp((px * dx + py * dy) / lengthSq, 0, 1) : 0;
+        var distance = Math.hypot(px - t * dx, py - t * dy) / radius;
+        // 固定中心透光度，边缘柔和过渡；来回擦拭不会叠深。
+        var limit = 80 + 175 * smooth(0.4, 1, distance);
+        var alpha = (y * width + x) * 4 + 3;
+        patch.data[alpha] = Math.min(patch.data[alpha], limit);
+      }
+    }
+    this.fctx.putImageData(patch, left, top);
   };
 
   /* ---------- 水珠 ---------- */
@@ -577,6 +593,11 @@
     x.globalAlpha = pal.fogAlpha;
     x.drawImage(this.fog, 0, 0, w, h);
     x.globalAlpha = 1;
+    // 只用遮罩的透明度，整层雾每帧统一着色，回雾时不会积累色偏。
+    x.globalCompositeOperation = "source-in";
+    x.fillStyle = rgba(pal.fog, 1);
+    x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "source-over";
 
     for (var i = 0; i < this.drops.length; i++) {
       var d = this.drops[i], r = d.r, ry = d.slide ? r * 1.25 : r;

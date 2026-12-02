@@ -462,6 +462,48 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 .now-row dd { margin: 0; }
 
 /* ---------- 项目 ---------- */
+.contribution-card {
+  --level0: #e0e8e8; --level1: #b4ddba; --level2: #7bbf8d;
+  --level3: #479664; --level4: #286644;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 2rem;
+  background: var(--glass);
+}
+[data-theme="dark"] .contribution-card {
+  --level0: #273540; --level1: #315443; --level2: #407a55;
+  --level3: #62a878; --level4: #a0d99f;
+}
+.contribution-head, .contribution-foot, .contribution-legend {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+.contribution-head h3 { margin: 0; font: 400 var(--fs-h3)/1.4 var(--font-display); }
+.contribution-head a, .contribution-foot { font-size: 0.875rem; }
+.contribution-head a:hover { text-decoration: underline; }
+.contribution-head select {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--paper);
+  color: var(--ink); padding: 0.4rem 0.5rem; font: inherit; font-size: 0.875rem;
+}
+#contribution-summary { font-size: 1rem; margin: 1rem 0 0.6rem; }
+.contribution-scroll { overflow-x: auto; }
+#contribution-grid {
+  display: grid; gap: 3px; min-width: 680px;
+  grid-template-rows: 1.4rem repeat(7, auto);
+}
+.contribution-month { font-size: 0.75rem; white-space: nowrap; }
+.contribution-weekday { align-self: center; font-size: 0.7rem; line-height: 1; }
+.contribution-day, .contribution-legend i {
+  display: block; aspect-ratio: 1; background: var(--level0); border-radius: 2px;
+}
+.contribution-day:hover { outline: 1px solid var(--ink); outline-offset: -1px; }
+.contribution-card [data-level="1"] { background: var(--level1); }
+.contribution-card [data-level="2"] { background: var(--level2); }
+.contribution-card [data-level="3"] { background: var(--level3); }
+.contribution-card [data-level="4"] { background: var(--level4); }
+.contribution-foot { margin-top: 0.75rem; flex-wrap: wrap; }
+.contribution-legend { margin-left: auto; gap: 3px; }
+.contribution-legend i { width: 0.7rem; }
 .projects {
   margin: 0;
   padding: 0;

@@ -72,6 +72,23 @@
           <h2 class="section-title" id="projects-title">做过的东西</h2>
           <p class="section-note">一些做完了的，和一些还在慢慢做的。</p>
         </div>
+        <section class="contribution-card" aria-labelledby="contribution-heading">
+          <div class="contribution-head">
+            <div>
+              <h3 id="contribution-heading">GitHub 贡献日历</h3>
+              <a href="https://github.com/Chenshengm">@Chenshengm</a>
+            </div>
+            <select id="contribution-period" aria-label="贡献日历时间范围"><option value="last">近一年</option></select>
+          </div>
+          <p id="contribution-summary" aria-live="polite">正在读取贡献记录…</p>
+          <div class="contribution-scroll" role="region" aria-label="每日贡献日历，可横向滚动" tabindex="0">
+            <div id="contribution-grid"></div>
+          </div>
+          <div class="contribution-foot">
+            <span id="contribution-detail"></span>
+            <span class="contribution-legend" aria-label="由浅到深表示贡献由少到多">少 <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> 多</span>
+          </div>
+        </section>
         <ul class="projects" id="project-list"></ul>
       </div>
     </section>
@@ -93,5 +110,6 @@
   <script src="assets/js/common.js"></script>
   <script src="assets/js/sky.js"></script>
   <script src="assets/js/home.js"></script>
+  <script src="assets/js/contributions.js"></script>
 </body>
 </html>

@@ -159,6 +159,18 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   letter-spacing: 0.08em;
 }
 .brand svg { width: 1.8rem; height: 1.8rem; }
+.nav-music { display: flex; align-items: center; min-width: 0; margin: 0 auto 0 clamp(0.25rem, 2vw, 1.8rem); }
+.nav-music[hidden] { display: none; }
+.nav-music + nav { flex: none; }
+#music-mute {
+  display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer;
+}
+#music-mute:hover { background: var(--sun-soft); }
+#music-mute svg { width: 1.1rem; height: 1.1rem; }
+#music-mute .sound-off, #music-mute.is-muted .sound-on { display: none; }
+#music-mute.is-muted .sound-off { display: block; }
+#music-now { min-width: 0; margin-right: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; }
 
 .nav-links {
   display: flex;
@@ -452,7 +464,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 .music-art img[hidden] { display: none; }
 .music-main {
   min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 3.2rem 1.45rem 1rem; align-items: center;
+  grid-template-rows: 3.2rem 1.45rem 1.75rem; align-items: center;
 }
 .music-meta { min-width: 0; }
 .music-meta strong, .music-meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -484,6 +496,8 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 #music-seek::-moz-range-progress { height: 3px; background: var(--sun); }
 #music-seek::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--sun); }
 .music-time { grid-column: 1 / -1; justify-content: space-between; color: var(--mist); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+#music-mode { border: 0; border-radius: 4px; padding: 0.25rem; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+#music-mode option { background: var(--paper); color: var(--ink); }
 .music-player:focus-within, .music-player.is-open { z-index: 3; }
 .music-playlist {
   position: absolute; z-index: 2; inset: calc(100% + 0.35rem) 0 auto auto;

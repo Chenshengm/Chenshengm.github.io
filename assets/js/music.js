@@ -15,7 +15,12 @@
   const volume = document.getElementById("music-volume");
   const position = document.getElementById("music-position");
   const duration = document.getElementById("music-duration");
+  const mode = document.getElementById("music-mode");
+  const mute = document.getElementById("music-mute");
+  const now = document.getElementById("music-now");
   let current = -1;
+  let autoplayBlocked = false;
+  let previousVolume = 1;
 
   function clock(seconds) {
     return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
@@ -36,6 +41,21 @@
     toggle.classList.toggle("is-playing", playing);
     toggle.title = playing ? "暂停" : "播放";
     toggle.setAttribute("aria-label", toggle.title);
+    if (current >= 0) {
+      const state = audio.error ? "无法播放" : playing ? "正在播放" : audio.ended ? "已结束" : autoplayBlocked ? "待播放" : "已暂停";
+      const title = tracks[current].title;
+      now.textContent = playing ? title : title + " · " + state;
+      now.title = state + " · " + title;
+      now.setAttribute("aria-label", now.title + "，前往音乐卡片");
+    }
+  }
+  function syncSound() {
+    const silent = audio.muted || audio.volume === 0;
+    volume.value = audio.volume;
+    if (audio.volume > 0) previousVolume = audio.volume;
+    mute.classList.toggle("is-muted", silent);
+    mute.title = silent ? "开启声音" : "静音";
+    mute.setAttribute("aria-label", mute.title);
   }
   function placeQueue() {
     const rect = player.getBoundingClientRect();
@@ -54,6 +74,7 @@
   function showError() {
     message.textContent = "这首歌暂时无法播放，请重试或选择其他曲目。";
     message.hidden = false;
+    syncPlayButton();
   }
   function select(index, play) {
     const track = tracks[index];
@@ -68,6 +89,7 @@
       if (track.cover) cover.src = track.cover;
       else cover.removeAttribute("src");
       audio.src = track.src;
+      syncPlayButton();
     }
     if (play) audio.play().catch(error => {
       if (current === index && error.name !== "AbortError") showError();
@@ -96,8 +118,19 @@
       syncProgress();
     }
   });
-  volume.addEventListener("input", () => { audio.volume = volume.valueAsNumber; });
-  audio.addEventListener("volumechange", () => { volume.value = audio.volume; });
+  mute.addEventListener("click", () => {
+    const silent = audio.muted || audio.volume === 0;
+    if (silent && audio.volume === 0) audio.volume = previousVolume;
+    audio.muted = !silent;
+    if (silent && autoplayBlocked) select(current, true);
+    syncSound();
+  });
+  volume.addEventListener("input", () => {
+    audio.volume = volume.valueAsNumber;
+    audio.muted = audio.volume === 0;
+  });
+  audio.addEventListener("volumechange", syncSound);
+  mode.addEventListener("change", () => { audio.loop = mode.value === "one"; });
   for (const event of ["loadedmetadata", "durationchange", "timeupdate", "emptied"]) {
     audio.addEventListener(event, syncProgress);
   }
@@ -117,11 +150,26 @@
   });
   window.addEventListener("resize", () => { if (!popover.hidden) placeQueue(); });
   audio.addEventListener("error", showError);
-  audio.addEventListener("playing", () => { message.hidden = true; });
+  audio.addEventListener("playing", () => {
+    autoplayBlocked = false;
+    message.hidden = true;
+    syncPlayButton();
+  });
   audio.addEventListener("ended", () => {
     if (current + 1 < tracks.length) select(current + 1, true);
+    else if (mode.value === "all") select(0, true);
   });
   document.getElementById("music-count").textContent = tracks.length + " 首";
+  mode.value = "all";
+  audio.muted = true;
   select(0, false);
   player.hidden = false;
+  document.getElementById("nav-music").hidden = false;
+  syncSound();
+  audio.play().catch(error => {
+    if (error.name === "NotAllowedError") {
+      autoplayBlocked = true;
+      syncPlayButton();
+    } else if (error.name !== "AbortError") showError();
+  });
 })();

@@ -11,7 +11,7 @@
   <meta property="og:description" content="写代码，也写一点关于天气的心事。">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts/lxgw-wenkai-screen/result.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=ab51175dfe">
+  <link rel="stylesheet" href="assets/css/style.css?v=0690abd51a">
   <script src="assets/js/theme.js"></script>
 </head>
 <body class="page-home">
@@ -23,6 +23,16 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="var(--sun)"/><path d="M21 15s-3.6 4.4-3.6 6.9a3.6 3.6 0 0 0 7.2 0C24.6 19.4 21 15 21 15z" fill="var(--sky)"/></svg>
         <span class="brand-text">Chenshengm</span>
       </a>
+      <div class="nav-music" id="nav-music" hidden>
+        <button type="button" id="music-mute" aria-label="开启声音" title="开启声音" class="is-muted">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+            <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+        <a id="music-now" href="#music-player" aria-live="polite"></a>
+      </div>
       <nav aria-label="主导航">
         <ul class="nav-links">
           <li><a href="#about">关于</a></li>
@@ -80,9 +90,17 @@
                 </button>
               </div>
               <input id="music-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="播放进度" disabled>
-              <div class="music-time"><span id="music-position">0:00</span><span id="music-duration">–:––</span></div>
+              <div class="music-time">
+                <span id="music-position">0:00</span>
+                <select id="music-mode" aria-label="播放模式" title="播放模式">
+                  <option value="all">列表循环</option>
+                  <option value="one">单曲循环</option>
+                  <option value="order">顺序播放</option>
+                </select>
+                <span id="music-duration">–:––</span>
+              </div>
             </div>
-            <audio id="music-audio" preload="metadata"></audio>
+            <video id="music-audio" playsinline muted hidden preload="metadata"></video>
             <p id="music-error" role="status" hidden></p>
             <div id="music-popover" class="music-playlist" role="group" aria-label="播放列表" hidden>
               <div class="music-list-heading">播放列表 <span id="music-count"></span></div>
@@ -138,7 +156,7 @@
   <script src="assets/js/common.js"></script>
   <script src="assets/js/sky.js"></script>
   <script src="assets/js/home.js"></script>
-  <script src="assets/js/music.js?v=b6ab964319"></script>
+  <script src="assets/js/music.js?v=ad77523b41"></script>
   <script src="assets/js/contributions.js"></script>
 </body>
 </html>

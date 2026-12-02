@@ -1,4 +1,4 @@
-/* 小晴天 · 首页 */
+/* Chenshengm · 首页 */
 (function () {
   "use strict";
   var S = window.SITE || {};
@@ -7,7 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- 主视觉文字 ---------- */
-  document.title = (S.name ? S.name + "｜" : "") + "小晴天";
+  document.title = "Chenshengm";
   $("hero-hello").textContent = S.greeting || "你好，我是";
   var nameEl = $("hero-name");
   nameEl.setAttribute("aria-label", S.name || "");

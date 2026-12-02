@@ -1,4 +1,4 @@
-/* 小晴天 · 文章页：读取 posts/<slug>.md 并渲染 */
+/* Chenshengm · 文章页：读取 posts/<slug>.md 并渲染 */
 (function () {
   "use strict";
   var S = window.SITE || {};
@@ -20,7 +20,7 @@
   function missing(msg) {
     $("post-head").innerHTML = '<h1 class="post-title">这一页被雨淋湿了</h1>';
     $("prose").innerHTML = '<p>' + esc(msg) + '</p><p><a href="./#diary">回到日记列表</a></p>';
-    document.title = "找不到这篇日记｜小晴天";
+    document.title = "找不到这篇日记｜Chenshengm";
   }
 
   if (!post || !/^[\w-]+$/.test(slug)) {
@@ -30,7 +30,7 @@
 
   var d = X.diaryDate(post.date);
   var weather = post.weather || "晴";
-  document.title = post.title + "｜小晴天";
+  document.title = post.title + "｜Chenshengm";
   var metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc && post.summary) metaDesc.setAttribute("content", post.summary);
 

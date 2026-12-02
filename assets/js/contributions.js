@@ -71,22 +71,20 @@
     }
   });
 
-  const snapshot = fetch("assets/contributions.json").then(r => r.json()).catch(() => null);
+  const snapshot = fetch("assets/contributions.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
   let generation = 0;
   async function load() {
     const request = ++generation;
     const key = select.value;
-    const backup = await snapshot;
-    if (request !== generation) return;
-    if (backup?.periods[key]) render(backup.periods[key], backup.asOf);
-    else {
-      grid.replaceChildren();
-      detail.textContent = "";
-      summary.textContent = "正在读取贡献记录…";
-    }
+    grid.replaceChildren();
+    detail.textContent = "";
+    summary.textContent = "正在读取贡献记录…";
+    const cacheKey = "github-calendar:Chenshengm:" + key;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const url = "https://github-contributions-api.jogruber.de/v4/Chenshengm?y=" + key;
-      const response = await fetch(url, { referrerPolicy: "no-referrer" });
+      const response = await fetch(url, { referrerPolicy: "no-referrer", cache: "no-store", signal: controller.signal });
       if (!response.ok) throw new Error("Calendar unavailable");
       const payload = await response.json();
       if (request !== generation) return;
@@ -95,9 +93,19 @@
       const total = payload.total[key === "last" ? "lastYear" : key];
       if (!days.length || !Number.isInteger(total)) throw new Error("Incomplete calendar");
       const active = Object.fromEntries(days.filter(d => d.count > 0).map(d => [d.date, [d.count, d.level]]));
-      render({start: days[0].date, end: days[days.length - 1].date, total, active});
+      const data = {start: days[0].date, end: days[days.length - 1].date, total, active};
+      render(data);
+      try { localStorage.setItem(cacheKey, JSON.stringify({asOf: today, data})); } catch {}
     } catch (error) {
-      if (request === generation && !backup?.periods[key]) summary.textContent = "暂时无法读取贡献记录，可在 GitHub 主页查看。";
+      const backup = await snapshot;
+      if (request !== generation) return;
+      let cached;
+      try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
+      if (cached?.data && (!backup?.periods[key] || cached.asOf >= backup.asOf)) render(cached.data, cached.asOf);
+      else if (backup?.periods[key]) render(backup.periods[key], backup.asOf);
+      else summary.textContent = "暂时无法读取贡献记录，可在 GitHub 主页查看。";
+    } finally {
+      clearTimeout(timeout);
     }
   }
   select.addEventListener("change", load);

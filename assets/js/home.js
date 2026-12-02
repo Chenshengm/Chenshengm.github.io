@@ -65,7 +65,7 @@
       }).join("")
     : '<li class="empty">还没有放上项目。在 assets/js/data.js 的 projects 里加一条就会出现在这里。</li>';
 
-  /* ---------- 日记 ---------- */
+  /* ---------- 博客 ---------- */
   var posts = (S.posts || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   var groups = [];
   posts.forEach(function (p) {
@@ -80,12 +80,10 @@
           '<div class="diary-group"><h3 class="diary-year" data-reveal>' + esc(g.year) + "</h3>" +
           '<ol class="entries" reversed>' +
           g.items.map(function (p, i) {
-            var d = X.diaryDate(p.date);
             return (
               '<li class="entry" data-reveal style="--d:' + i + '">' +
               '<a class="entry-link" href="post.html?p=' + encodeURIComponent(p.slug) + '">' +
-              '<div class="entry-date"><time class="entry-day" datetime="' + esc(p.date) + '">' + d.day + "</time>" +
-              '<span class="entry-weather">' + X.weatherIcon(p.weather) + "<span>" + d.week + "</span><span>" + esc(p.weather || "晴") + "</span></span></div>" +
+              '<div class="entry-date"><time class="entry-day" datetime="' + esc(p.date) + '">' + esc(X.blogDate(p.date)) + "</time></div>" +
               '<div class="entry-body"><h4 class="entry-title">' + esc(p.title) + "</h4>" +
               (p.summary ? '<p class="entry-summary">' + esc(p.summary) + "</p>" : "") +
               (p.tags && p.tags.length
@@ -96,7 +94,7 @@
           }).join("") + "</ol></div>"
         );
       }).join("")
-    : '<p class="empty">还没有写日记。在 posts/ 里放一篇 Markdown，再到 data.js 里登记一下。</p>';
+    : '<p class="empty">还没有写博客。在 posts/ 里放一篇 Markdown，再到 data.js 里登记一下。</p>';
 
   /* ---------- 公共部分 ---------- */
   X.renderFooter();

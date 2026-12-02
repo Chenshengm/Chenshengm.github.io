@@ -70,15 +70,13 @@ window.SITE = {
     },
   ],
 
-  // —— 日记 / 博客 ——
+  // —— 博客 ——
   // date：YYYY-MM-DD
-  // weather：晴 / 多云 / 阴 / 小雨 / 太阳雨 / 雪（会显示成日记里的天气）
   posts: [
     {
       slug: "a-window-for-this-site",
       title: "给这个网站开一扇窗",
       date: "2026-12-02",
-      weather: "太阳雨",
       summary: "首页那层能被擦掉的雾，是怎么用两张 Canvas 和一个 destination-out 做出来的。",
       tags: ["前端", "Canvas"],
     },
@@ -86,7 +84,6 @@ window.SITE = {
       slug: "ten-minutes-before-the-rain-stops",
       title: "雨停之前的十分钟",
       date: "2026-11-16",
-      weather: "小雨",
       summary: "等 CI 跑完的那十分钟里，我在想一些和代码无关的事。",
       tags: ["随笔"],
     },
@@ -94,7 +91,6 @@ window.SITE = {
       slug: "a-small-obsession-with-readme",
       title: "关于 README 的一点偏执",
       date: "2026-10-03",
-      weather: "晴",
       summary: "一个项目的第一印象，往往在 README 的前五行就决定了。",
       tags: ["工程", "写作"],
     },

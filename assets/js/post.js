@@ -19,17 +19,15 @@
 
   function missing(msg) {
     $("post-head").innerHTML = '<h1 class="post-title">这一页被雨淋湿了</h1>';
-    $("prose").innerHTML = '<p>' + esc(msg) + '</p><p><a href="./#diary">回到日记列表</a></p>';
-    document.title = "找不到这篇日记｜Chenshengm";
+    $("prose").innerHTML = '<p>' + esc(msg) + '</p><p><a href="./#diary">回到博客列表</a></p>';
+    document.title = "找不到这篇博客｜Chenshengm";
   }
 
   if (!post || !/^[\w-]+$/.test(slug)) {
-    missing("没有找到这篇日记。可能是链接写错了，或者它还没有在 data.js 里登记。");
+    missing("没有找到这篇博客。可能是链接写错了，或者它还没有在 data.js 里登记。");
     return;
   }
 
-  var d = X.diaryDate(post.date);
-  var weather = post.weather || "晴";
   document.title = post.title + "｜Chenshengm";
   var metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc && post.summary) metaDesc.setAttribute("content", post.summary);
@@ -37,9 +35,7 @@
   function renderHead(minutes) {
     $("post-head").innerHTML =
       '<p class="post-diaryline">' +
-      '<time datetime="' + esc(post.date) + '">' + d.year + "年" + d.day + "</time>" +
-      "<span>" + d.week + "</span>" +
-      "<span>" + X.weatherIcon(weather) + esc(weather) + "</span>" +
+      '<time datetime="' + esc(post.date) + '">' + esc(X.blogDate(post.date)) + "</time>" +
       (minutes ? "<span>约 " + minutes + " 分钟读完</span>" : "") +
       "</p>" +
       '<h1 class="post-title">' + esc(post.title) + "</h1>" +
@@ -112,14 +108,13 @@
     };
     var end = $("post-end");
     end.innerHTML =
-      '<p class="post-sign">写于一个' + esc(weather) + "的" + d.week + "</p>" +
       (older || newer
-        ? '<nav class="post-nav" aria-label="更多日记">' +
+        ? '<nav class="post-nav" aria-label="更多博客">' +
           (older ? link(older, "更早的一篇") : "") +
           (newer ? link(newer, "更新的一篇", older ? "" : "next-only") : "") +
           "</nav>"
         : "");
-    end.hidden = false;
+    end.hidden = !older && !newer;
   }
 
   /* 阅读进度：顶上一条细细的阳光 */

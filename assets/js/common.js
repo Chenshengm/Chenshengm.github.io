@@ -17,25 +17,9 @@
     return /^(https?:|mailto:|\/|\.\/|\.\.\/|#|[\w-]+\.html)/i.test(u) ? u : "#";
   }
 
-  /* ---------- 日记式日期：十二月二日 星期三 ---------- */
-  var NUM = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
-  function cnNumber(n) {
-    if (n <= 10) return NUM[n];
-    if (n < 20) return "十" + NUM[n - 10];
-    var t = Math.floor(n / 10), o = n % 10;
-    return NUM[t] + "十" + (o ? NUM[o] : "");
-  }
-  function parseDate(s) {
-    var p = String(s).split("-").map(Number);
-    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
-  }
-  function diaryDate(s) {
-    var d = parseDate(s);
-    return {
-      year: d.getFullYear(),
-      day: cnNumber(d.getMonth() + 1) + "月" + cnNumber(d.getDate()) + "日",
-      week: "星期" + ["日", "一", "二", "三", "四", "五", "六"][d.getDay()],
-    };
+  function blogDate(iso) {
+    var parts = String(iso).split("-");
+    return parts.slice(1).map(function (part) { return part.padStart(2, "0"); }).join("/");
   }
   function readingTime(text) {
     var cjk = (text.match(/[一-鿿]/g) || []).length;
@@ -43,7 +27,7 @@
     return Math.max(1, Math.round(cjk / 400 + words / 220));
   }
 
-  /* ---------- 天气图标（日记里的天气） ---------- */
+  /* ---------- 天气图标 ---------- */
   var SUN_FULL =
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
   var SUN_PEEK = '<path d="M8.5 2.8v1.4M3.3 8h1.4M4.8 4.3l1 1M12.2 4.3l-1 1"/><path d="M5.4 11.2a3.6 3.6 0 1 1 6.3-4.4"/>';
@@ -180,7 +164,7 @@
   window.XQT = {
     esc: esc,
     safeUrl: safeUrl,
-    diaryDate: diaryDate,
+    blogDate: blogDate,
     readingTime: readingTime,
     weatherIcon: weatherIcon,
     initNav: initNav,

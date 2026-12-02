@@ -578,7 +578,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 .project-link:hover .project-title { transform: translateX(0.35rem); }
 .project-link:hover .project-arrow { transform: translate(3px, -3px); color: var(--sun); }
 
-/* ---------- 日记 ---------- */
+/* ---------- 博客 ---------- */
 .diary-year {
   display: flex;
   align-items: center;
@@ -596,7 +596,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 .entries { margin: 0; padding: 0; list-style: none; }
 .entry-link {
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
+  grid-template-columns: 5rem minmax(0, 1fr);
   gap: 2rem;
   padding: 1.6rem 0;
   border-bottom: 1px dashed var(--line);
@@ -611,15 +611,6 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   font-size: 1.25rem;
   line-height: 1.4;
 }
-.entry-weather {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.2rem;
-  font-size: 0.92rem;
-  color: var(--mist);
-}
-.entry-weather svg { width: 1.05rem; height: 1.05rem; flex: none; }
 
 .entry-title {
   display: inline;
@@ -899,12 +890,6 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   margin: 4.5rem auto 0;
   padding-inline: var(--gutter);
 }
-.post-sign {
-  margin: 0 0 3rem;
-  text-align: right;
-  font-family: var(--font-display);
-  color: var(--mist);
-}
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -953,7 +938,6 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   .entry-link { grid-template-columns: 1fr; gap: 0.5rem; }
   .entry-date { display: flex; align-items: baseline; gap: 0.9rem; }
   .entry-day { font-size: 1.05rem; }
-  .entry-weather { margin-top: 0; }
   .nav-links { gap: 1rem; font-size: 0.92rem; }
   .brand-text { display: none; }
   .hero-hint { left: var(--gutter); right: auto; bottom: 1.6rem; }

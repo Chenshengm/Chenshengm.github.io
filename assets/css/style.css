@@ -417,8 +417,8 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 /* ---------- 关于 ---------- */
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 7vw, 6rem);
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
   align-items: start;
 }
 .about-lead {

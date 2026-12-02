@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这里什么也没有｜小晴天</title>
+  <link rel="icon" href="/Chenshengm.github-io/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/Chenshengm.github-io/assets/fonts/lxgw-wenkai-screen/result.css">
+  <style>
+    :root { --paper:#eff3f4; --ink:#2b3640; --mist:#6f7f8b; --sun:#d9ac55; --sky:#9dbbd0; }
+    @media (prefers-color-scheme: dark) { :root { --paper:#17212b; --ink:#d6dee5; --mist:#8d9ca8; --sky:#2f4458; } }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; padding: 2rem;
+      background: linear-gradient(to bottom, var(--sky), var(--paper) 70%);
+      color: var(--ink); text-align: center;
+      font-family: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
+    }
+    svg { width: 5.5rem; height: 5.5rem; margin: 0 auto 1.5rem; display: block; }
+    .drop { animation: fall 2.4s cubic-bezier(.45,0,.2,1) infinite; }
+    @keyframes fall { 0% { transform: translateY(-6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+    h1 { margin: 0 0 .6rem; font-weight: 400; font-size: clamp(1.8rem, 6vw, 2.6rem); letter-spacing: .05em; }
+    p { margin: 0 0 2rem; color: var(--mist); font-size: 1.1rem; line-height: 1.8; }
+    a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--sun); padding-bottom: 2px; }
+    @media (prefers-reduced-motion: reduce) { .drop { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="40" cy="20" r="9" fill="var(--sun)" opacity=".9"/>
+      <path d="M17 38h26a8 8 0 0 0 .8-15.96A12 12 0 0 0 20.6 24.8 6.7 6.7 0 0 0 17 38Z" fill="var(--paper)" stroke="var(--mist)" stroke-width="1.5"/>
+      <g class="drop" stroke="var(--mist)" stroke-width="1.6" stroke-linecap="round"><path d="M24 44l-1.5 4M32 44l-1.5 4M40 44l-1.5 4"/></g>
+    </svg>
+    <h1>这里什么也没有</h1>
+    <p>只有一点点雨。<br>也许地址写错了，也许这一页还没写好。</p>
+    <a href="/Chenshengm.github-io/">回到首页</a>
+  </main>
+</body>
+</html>

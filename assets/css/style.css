@@ -419,7 +419,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   display: grid;
   grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
   gap: clamp(2rem, 4vw, 3.5rem);
-  align-items: start;
+  align-items: stretch;
 }
 .about-lead {
   margin: 0 0 1.6rem;

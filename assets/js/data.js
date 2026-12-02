@@ -32,6 +32,18 @@ window.SITE = {
       src: "assets/music/electrocutica-me.mp3",
       cover: "assets/music/electrocutica-me.png",
     },
+    {
+      title: "Calling (feat. marok)",
+      artist: "mamomo / MAROK",
+      src: "assets/music/mamomo-marok-calling.mp3",
+      cover: "assets/music/mamomo-marok-calling.jpg",
+    },
+    {
+      title: "Mirage of Mind",
+      artist: "ハム / F9",
+      src: "assets/music/hamu-f9-mirage-of-mind.mp3",
+      cover: "assets/music/hamu-f9-mirage-of-mind.jpg",
+    },
   ],
 
   // —— 联系方式（不需要的删掉即可）——

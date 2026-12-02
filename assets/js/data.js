@@ -11,16 +11,16 @@
 
 window.SITE = {
   // —— 你是谁 ——
-  name: "你的名字",
+  name: "Chenshengm",
   greeting: "你好，我是",
-  tagline: "写代码，也写一点关于天气的心事。",
-  description: "一个写代码的人。这里放着我做过的东西，和一些写给晴天的日记。",
+  tagline: "",
+  description: "",
 
   about: {
     lead: "我喜欢雨刚停的时候：天还没完全亮起来，可光已经先落下来了。",
     paragraphs: [
-      "白天写代码，大多是后端和一点点前端，偶尔也会为一个没人注意到的动画调一整个晚上。",
-      "我相信好的工具应该像晴天一样：不打扰人，但在场。这个网站记录我做过的东西，也记录一些写代码之外的小情绪。",
+      "AI专业博士生，研究AI4S。喜欢唱歌，打音游，游戏制作，羽毛球，乒乓球，二次元~",
+      "和我组一辈子乐队吧！",
     ],
     // “此刻”栏，随时更新
     now: [
@@ -33,8 +33,8 @@ window.SITE = {
 
   // —— 联系方式（不需要的删掉即可）——
   links: [
-    { label: "GitHub", url: "https://github.com/your-github-id" },
-    { label: "邮箱", url: "mailto:you@example.com" },
+    { label: "GitHub", url: "https://github.com/Chenshengm" },
+    { label: "Mail", url: "mailto:wsfkmlalala@eqq.com" },
   ],
 
   // —— 项目 ——

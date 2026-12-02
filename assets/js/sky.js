@@ -213,13 +213,19 @@
     host.addEventListener("pointerleave", function () { self.last = null; self.par.tx = 0; self.par.ty = 0; });
     if (this.hasGlass) {
       var touch = function (e) {
-        var t = e.touches[0]; if (!t) return;
+        if (e.touches.length !== 1 || e.target.closest("a, button")) {
+          self.last = null;
+          return;
+        }
+        if (e.type === "touchmove" && e.cancelable) e.preventDefault();
+        var t = e.touches[0];
         var r = self.el.getBoundingClientRect();
         self.wipeTo(t.clientX - r.left, t.clientY - r.top, self.brush * 0.9, e.type === "touchstart");
       };
       host.addEventListener("touchstart", touch, { passive: true });
-      host.addEventListener("touchmove", touch, { passive: true });
+      host.addEventListener("touchmove", touch, { passive: false });
       host.addEventListener("touchend", function () { self.last = null; }, { passive: true });
+      host.addEventListener("touchcancel", function () { self.last = null; }, { passive: true });
     }
   };
 

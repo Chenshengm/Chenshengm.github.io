@@ -42,9 +42,11 @@
     toggle.title = playing ? "暂停" : "播放";
     toggle.setAttribute("aria-label", toggle.title);
     if (current >= 0) {
-      const state = audio.error ? "无法播放" : playing ? "正在播放" : audio.ended ? "已结束" : autoplayBlocked ? "待播放" : "已暂停";
+      const pending = !audio.error && (autoplayBlocked || (playing && audio.readyState < audio.HAVE_FUTURE_DATA));
+      const state = audio.error ? "无法播放" : pending ? "待播放" : playing ? "正在播放" : audio.ended ? "已结束" : "已暂停";
       const title = tracks[current].title;
-      now.textContent = playing ? title : title + " · " + state;
+      now.classList.toggle("is-pending", pending);
+      now.textContent = playing || pending ? title : title + " · " + state;
       now.title = state + " · " + title;
       now.setAttribute("aria-label", now.title + "，前往音乐卡片");
     }
@@ -112,6 +114,8 @@
     if (audio.paused || audio.ended || audio.error) select(current, true);
     else audio.pause();
   });
+  document.getElementById("music-prev").addEventListener("click", () => select((current - 1 + tracks.length) % tracks.length, true));
+  document.getElementById("music-next").addEventListener("click", () => select((current + 1) % tracks.length, true));
   seek.addEventListener("input", () => {
     if (!seek.disabled) {
       audio.currentTime = seek.valueAsNumber;
@@ -130,11 +134,28 @@
     audio.muted = audio.volume === 0;
   });
   audio.addEventListener("volumechange", syncSound);
-  mode.addEventListener("change", () => { audio.loop = mode.value === "one"; });
+  const modes = [
+    { id: "all", label: "列表循环" },
+    { id: "one", label: "单曲循环" },
+    { id: "order", label: "顺序播放" },
+  ];
+  let modeIndex = 0;
+  function syncMode() {
+    const currentMode = modes[modeIndex];
+    const nextMode = modes[(modeIndex + 1) % modes.length];
+    mode.dataset.mode = currentMode.id;
+    mode.title = currentMode.label + "，切换至" + nextMode.label;
+    mode.setAttribute("aria-label", mode.title);
+    audio.loop = currentMode.id === "one";
+  }
+  mode.addEventListener("click", () => {
+    modeIndex = (modeIndex + 1) % modes.length;
+    syncMode();
+  });
   for (const event of ["loadedmetadata", "durationchange", "timeupdate", "emptied"]) {
     audio.addEventListener(event, syncProgress);
   }
-  for (const event of ["play", "pause", "ended", "emptied"]) audio.addEventListener(event, syncPlayButton);
+  for (const event of ["play", "pause", "ended", "emptied", "waiting", "canplay", "seeking", "seeked"]) audio.addEventListener(event, syncPlayButton);
   queue.addEventListener("click", () => setQueue(popover.hidden, false));
   document.addEventListener("pointerdown", event => {
     if (!popover.hidden && !popover.contains(event.target) && !queue.contains(event.target)) setQueue(false, false);
@@ -157,10 +178,10 @@
   });
   audio.addEventListener("ended", () => {
     if (current + 1 < tracks.length) select(current + 1, true);
-    else if (mode.value === "all") select(0, true);
+    else if (mode.dataset.mode === "all") select(0, true);
   });
   document.getElementById("music-count").textContent = tracks.length + " 首";
-  mode.value = "all";
+  syncMode();
   audio.muted = true;
   select(0, false);
   player.hidden = false;

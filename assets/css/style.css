@@ -435,32 +435,36 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
 }
 .about-body p:last-child { margin-bottom: 0; }
 
-.now {
-  margin: 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+.music-player {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
 }
-.now-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.music-player h3 {
   margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-h3);
+  font: 400 var(--fs-h3)/1.4 var(--font-display);
 }
-.now-title svg { width: 1.2rem; height: 1.2rem; color: var(--sun); }
-.now dl { margin: 0; }
-.now-row {
-  display: grid;
-  grid-template-columns: 3.2em 1fr;
-  gap: 1rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px dashed var(--line);
-  font-size: 0.97rem;
+.music-track { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.music-track img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 6px; }
+.music-track img[hidden] { display: none; }
+.music-track strong, .music-track span { display: block; overflow-wrap: anywhere; }
+.music-track strong { font: 400 1.65rem/1.3 var(--font-display); }
+.music-track span, #music-count { color: var(--mist); font-size: 0.9rem; }
+.music-player audio { display: block; width: 100%; }
+.music-playlist { margin-top: 1rem; border-top: 1px solid var(--line); }
+.music-playlist summary { padding-top: 0.7rem; cursor: pointer; }
+#music-count { margin-left: 0.4rem; }
+.music-playlist ol { margin: 0.5rem 0 0; padding-left: 1.6rem; }
+.music-playlist button {
+  width: 100%; padding: 0.65rem; border: 0; border-radius: 4px;
+  background: transparent; color: var(--ink); font: inherit;
+  font-size: 0.95rem; text-align: left; overflow-wrap: anywhere; cursor: pointer;
 }
-.now-row dt { color: var(--mist); }
-.now-row dd { margin: 0; }
+.music-playlist button[aria-current="true"] { background: var(--sun-soft); }
+.music-playlist button:hover { background: var(--paper-2); }
+#music-error { font-size: 0.9rem; }
 
 /* ---------- 项目 ---------- */
 .contribution-card {

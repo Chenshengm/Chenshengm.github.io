@@ -64,7 +64,22 @@
         </div>
         <div class="about-grid">
           <div class="about-body" id="about-body" data-reveal></div>
-          <aside class="now" id="now" data-reveal style="--d:2" aria-labelledby="now-title"></aside>
+          <aside class="music-player" id="music-player" data-reveal style="--d:2" aria-labelledby="music-heading" hidden>
+            <h3 id="music-heading">音乐播放器</h3>
+            <div class="music-track">
+              <img id="music-cover" width="80" height="80" alt="" hidden>
+              <div aria-live="polite">
+                <strong id="music-title"></strong>
+                <span id="music-artist"></span>
+              </div>
+            </div>
+            <audio id="music-audio" controls preload="metadata" aria-label="音乐播放控件"></audio>
+            <p id="music-error" role="status" hidden></p>
+            <details class="music-playlist">
+              <summary>播放列表 <span id="music-count"></span></summary>
+              <ol id="music-list"></ol>
+            </details>
+          </aside>
         </div>
       </div>
     </section>
@@ -113,6 +128,7 @@
   <script src="assets/js/common.js"></script>
   <script src="assets/js/sky.js"></script>
   <script src="assets/js/home.js"></script>
+  <script src="assets/js/music.js"></script>
   <script src="assets/js/contributions.js"></script>
 </body>
 </html>

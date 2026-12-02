@@ -34,17 +34,6 @@
     (about.lead ? '<p class="about-lead">' + esc(about.lead) + "</p>" : "") +
     (about.paragraphs || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
 
-  var now = about.now || [];
-  if (now.length) {
-    $("now").innerHTML =
-      '<h3 class="now-title" id="now-title">' + X.weatherIcon("晴") + "此刻</h3><dl>" +
-      now.map(function (r) {
-        return '<div class="now-row"><dt>' + esc(r.label) + "</dt><dd>" + esc(r.value) + "</dd></div>";
-      }).join("") + "</dl>";
-  } else {
-    $("now").remove();
-  }
-
   /* ---------- 项目 ---------- */
   var ARROW = '<svg class="project-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   var projects = S.projects || [];

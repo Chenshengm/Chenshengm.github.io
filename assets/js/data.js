@@ -22,14 +22,17 @@ window.SITE = {
       "AI专业博士生，研究AI4S。喜欢唱歌，打音游，游戏制作，羽毛球，乒乓球~",
       "和我组一辈子乐队吧！",
     ],
-    // “此刻”栏，随时更新
-    now: [
-      { label: "在做", value: "这个网站，以及一个还没想好名字的小工具" },
-      { label: "在读", value: "《设计数据密集型应用》" },
-      { label: "在听", value: "下雨天的白噪音" },
-      { label: "常用", value: "TypeScript、Python、Go、Rust、PostgreSQL" },
-    ],
   },
+
+  // 新歌放入 assets/music/，按播放顺序添加到这里。cover（封面）可省略。
+  playlist: [
+    {
+      title: "Me",
+      artist: "ELECTROCUTICA",
+      src: "assets/music/electrocutica-me.mp3",
+      cover: "assets/music/electrocutica-me.png",
+    },
+  ],
 
   // —— 联系方式（不需要的删掉即可）——
   links: [

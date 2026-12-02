@@ -236,6 +236,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   height: 100%;
 }
 .sky .sky-canvas { opacity: 0; transition: opacity 1.6s var(--ease-soft); }
+.sky canvas[hidden] { display: none; }
 .sky.is-ready .sky-canvas { opacity: 1; }
 
 /* 窗底与页面的过渡 */
@@ -253,7 +254,7 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(5.5rem, 16vh, 10rem);
+  bottom: clamp(8rem, 16vh, 10rem);
   pointer-events: none;
 }
 
@@ -295,15 +296,30 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   animation: rise 1.4s var(--ease-out) 2.3s forwards;
 }
 
-.hero-hint {
+.fog-panel {
   position: absolute;
   right: var(--gutter);
-  bottom: clamp(1.6rem, 5vh, 2.6rem);
+  bottom: clamp(1rem, 3vh, 2rem);
   z-index: 2;
+}
+.fog-actions { display: flex; gap: 0.5rem; }
+.fog-actions button {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.fog-actions button:hover { background: var(--paper); }
+.hero-hint {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0;
+  margin: 0 0 0.5rem;
   font-size: var(--fs-small);
   color: var(--mist);
   opacity: 0;
@@ -914,12 +930,32 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   .entry-weather { margin-top: 0; }
   .nav-links { gap: 1rem; font-size: 0.92rem; }
   .brand-text { display: none; }
-  .hero-hint { left: var(--gutter); right: auto; bottom: 1.6rem; }
+  .fog-panel { left: var(--gutter); right: auto; }
   .scroll-cue { display: none; }
   .post-nav { grid-template-columns: 1fr; gap: 0; }
   .post-nav .next-only, .post-nav a:last-child:not(:first-child) { grid-column: auto; text-align: left; }
   .post-nav a + a { border-top: 1px dashed var(--line); }
   .copy-btn { opacity: 1; }
+}
+
+.sun-burst {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+}
+.sun-burst > span {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #ffe8a5;
+  box-shadow: 0 0 2px 1px #d5a34f, 0 0 5px #f9d583;
+  animation: scatter-light 580ms ease-out both;
+}
+@keyframes scatter-light {
+  from { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
 }
 
 /* ---------- 减少动效 ---------- */

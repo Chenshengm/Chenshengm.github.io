@@ -155,6 +155,28 @@
       "<small>© " + new Date().getFullYear() + " " + esc(S.name || "") + "</small></div></div>";
   }
 
+  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.addEventListener("click", function (event) {
+    if (event.button !== 0 || !event.detail || motionPreference.matches) return;
+    var burst = document.createElement("span");
+    burst.className = "sun-burst";
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.left = event.clientX + "px";
+    burst.style.top = event.clientY + "px";
+    var rotation = Math.random() * Math.PI * 2;
+    for (var i = 0; i < 6; i++) {
+      var angle = rotation + (i + Math.random() * 0.45) * Math.PI / 3;
+      var distance = 17 + Math.random() * 21;
+      var glint = document.createElement("span");
+      glint.style.setProperty("--dx", Math.cos(angle) * distance + "px");
+      glint.style.setProperty("--dy", Math.sin(angle) * distance - 6 + "px");
+      glint.style.setProperty("--size", 2.5 + Math.random() * 2.5 + "px");
+      burst.appendChild(glint);
+    }
+    document.body.appendChild(burst);
+    setTimeout(function () { burst.remove(); }, 650);
+  });
+
   window.XQT = {
     esc: esc,
     safeUrl: safeUrl,

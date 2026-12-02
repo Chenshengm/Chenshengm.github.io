@@ -80,7 +80,6 @@
     this.opts = opts || {};
     this.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.hasGlass = this.opts.glass !== false;
-    this.fogEnabled = this.hasGlass && this.opts.fogEnabled !== false;
 
     this.c = document.createElement("canvas");
     this.c.className = "sky-canvas";
@@ -90,7 +89,6 @@
     if (this.hasGlass) {
       this.g = document.createElement("canvas");
       this.g.className = "sky-canvas";
-      this.g.hidden = !this.fogEnabled;
       this.gctx = this.g.getContext("2d");
       el.appendChild(this.g);
       this.fog = document.createElement("canvas");
@@ -105,6 +103,7 @@
     this.streaks = [];
     this.drops = [];
     this.wiped = 0;
+    this.fogElapsed = 0;
     this.last = null;
     this.running = false;
     this.visible = true;
@@ -132,12 +131,14 @@
     this.resize();
     this.bind();
 
-    if (this.fogEnabled) {
-      this.resetFog();
+    if (this.hasGlass) {
+      this.fillFog(1);
       if (this.opts.intro && !this.reduce) {
         var self = this;
-        this.introTimer = setTimeout(function () { self.auto = { t: 0, dur: 1.9 }; }, 900);
+        setTimeout(function () { self.auto = { t: 0, dur: 1.9 }; }, 900);
       }
+      // 一开始窗上就有些水珠
+      for (var d = 0; d < 26; d++) this.spawnDrop(Math.random() * this.w, Math.random() * this.h, true);
     }
 
     this.frame(performance.now());
@@ -210,16 +211,14 @@
     var host = this.opts.pointerTarget || this.el;
     host.addEventListener("pointermove", function (e) {
       if (e.pointerType === "touch") return;
-      if (e.target.closest("button, a, .fog-actions")) { self.last = null; return; }
       var r = self.el.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
       self.par.tx = x / self.w - 0.5; self.par.ty = y / self.h - 0.5;
-      if (self.fogEnabled) self.wipeTo(x, y, self.brush);
+      if (self.hasGlass) self.wipeTo(x, y, self.brush);
     });
     host.addEventListener("pointerleave", function () { self.last = null; self.par.tx = 0; self.par.ty = 0; });
     if (this.hasGlass) {
       var touch = function (e) {
-        if (!self.fogEnabled || e.target.closest("button, a, .fog-actions")) return;
         var t = e.touches[0]; if (!t) return;
         var r = self.el.getBoundingClientRect();
         self.wipeTo(t.clientX - r.left, t.clientY - r.top, self.brush * 0.9, e.type === "touchstart");
@@ -249,26 +248,6 @@
   Sky.prototype.frame = function () { this.update(0); this.render(); };
 
   /* ---------- 雾 ---------- */
-  Sky.prototype.resetFog = function () {
-    clearTimeout(this.introTimer);
-    this.auto = null;
-    this.last = null;
-    this.wiped = 0;
-    this.fillFog(1);
-    this.drops.length = 0;
-    for (var i = 0; i < 26; i++) this.spawnDrop(Math.random() * this.w, Math.random() * this.h, true);
-    this.renderGlass();
-  };
-  Sky.prototype.setFogEnabled = function (enabled) {
-    this.fogEnabled = enabled;
-    this.g.hidden = !enabled;
-    if (enabled) this.resetFog();
-    else {
-      clearTimeout(this.introTimer);
-      this.auto = null;
-      this.last = null;
-    }
-  };
   Sky.prototype.fillFog = function (a) {
     var f = this.fctx;
     f.globalCompositeOperation = "source-over";
@@ -373,15 +352,13 @@
       if (st.y > h + 30) this.streaks.splice(s, 1);
     }
 
-    if (!this.fogEnabled) return;
+    if (!this.hasGlass) return;
 
-    // 雾慢慢回来
-    if (dt > 0) {
-      this.fctx.globalCompositeOperation = "source-over";
-      this.fctx.globalAlpha = Math.min(1, dt * 0.055);
-      this.fctx.fillStyle = rgba(pal.fog, 1);
-      this.fctx.fillRect(0, 0, this.fog.width, this.fog.height);
-      this.fctx.globalAlpha = 1;
+    // 每隔一小段时间补雾，避免高刷新率下单帧的透明度被画布舍入为零。
+    this.fogElapsed += dt;
+    if (this.fogElapsed >= 0.25) {
+      this.fillFog(1 - Math.exp(-0.11 * this.fogElapsed));
+      this.fogElapsed = 0;
     }
 
     // 开场：像有人用手掌擦了一下窗
@@ -542,7 +519,7 @@
       }
     }
 
-    if (this.fogEnabled) this.renderGlass();
+    if (this.hasGlass) this.renderGlass();
   };
 
   Sky.prototype.drawWires = function (x) {

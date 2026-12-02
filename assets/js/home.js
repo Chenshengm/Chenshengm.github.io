@@ -21,34 +21,12 @@
   hint.textContent = finePointer ? "移动鼠标，擦一擦窗上的雾" : "用手指划一划，擦擦窗户";
 
   var hero = document.querySelector(".hero");
-  var fogEnabled = true;
-  try { fogEnabled = localStorage.getItem("xqt-fog") !== "off"; } catch (e) {}
-  var sky = new window.Sky($("sky"), {
+  new window.Sky($("sky"), {
     glass: true,
-    fogEnabled: fogEnabled,
     intro: true,
     pointerTarget: hero,
     onWipe: function (d) { if (d > 700) hint.classList.add("is-done"); },
   });
-
-  var reset = $("fog-reset");
-  var toggle = $("fog-toggle");
-  function syncFogControls() {
-    reset.hidden = !sky.fogEnabled;
-    toggle.textContent = sky.fogEnabled ? "关闭雾气" : "开启雾气";
-    hint.classList.toggle("is-done", !sky.fogEnabled);
-  }
-  reset.addEventListener("click", function () {
-    sky.resetFog();
-    syncFogControls();
-  });
-  toggle.addEventListener("click", function () {
-    sky.setFogEnabled(!sky.fogEnabled);
-    syncFogControls();
-    try { localStorage.setItem("xqt-fog", sky.fogEnabled ? "on" : "off"); } catch (e) {}
-  });
-  syncFogControls();
-  $("fog-panel").hidden = false;
 
   /* ---------- 关于 ---------- */
   var about = S.about || {};

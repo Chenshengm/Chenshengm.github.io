@@ -670,12 +670,18 @@
       var x0 = w * 0.06, y0 = h * 0.74, x1 = w * 0.42, y1 = h * 0.5, x2 = this.sun.x, y2 = this.sun.y + h * 0.06;
       var ax = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * x1 + e * e * x2;
       var ay = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * y1 + e * e * y2;
-      var save = this.last;
-      this.last = this.auto.lp || null;
-      this.wipeTo(ax, ay, this.brush * 1.7);
-      this.auto.lp = this.last;
-      this.last = save;
-      this.wiped = 0;
+      if (pal.rainbow) {
+        // 彩虹天：开场这一笔用自己的笔，不会和鼠标的笔画连在一起
+        this.trailTo(ax, ay, false, this.auto.pen || (this.auto.pen = { u: Math.random() * TRAIL_CYCLE }));
+      } else {
+        // 擦雾也借用一个独立的「上一个点」，并且不算进访客自己擦了多少
+        var save = this.last, savedWiped = this.wiped;
+        this.last = this.auto.lp || null;
+        this.wipeTo(ax, ay, this.brush * 1.7);
+        this.auto.lp = this.last;
+        this.last = save;
+        this.wiped = savedWiped;
+      }
       if (p >= 1) this.auto = null;
     }
 
@@ -1002,18 +1008,23 @@
     return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
   }
 
-  Sky.prototype.trailTo = function (x, y, fresh) {
+  // 每支「笔」各自记着上一个点、当前笔画和颜色走到哪儿：
+  // 鼠标 / 手指是一支，开场自动划过的是另一支，两边同时动也不会连到一起。
+  Sky.prototype.trailTo = function (x, y, fresh, pen) {
     if (this.reduce) return;
-    var tl = this.trail, last = tl[tl.length - 1];
-    if (fresh || !this.last) this.stroke++;
-    this.last = { x: x, y: y };
-    if (last && last.s === this.stroke) {
+    var auto = !!pen;
+    if (!auto) pen = this.ptrPen || (this.ptrPen = { u: this.trailLen });
+    var last = auto ? pen.last : this.last;
+    if (fresh || !last || !pen.s) { pen.s = ++this.stroke; last = null; }
+    if (last) {
       var d = Math.hypot(x - last.x, y - last.y);
       if (d < 3) return;
-      this.trailLen += d;
+      pen.u += d;
       this.trailDist += d;
-      this.wiped += d;
-      if (this.opts.onWipe) this.opts.onWipe(this.wiped);
+      if (!auto) {
+        this.wiped += d;
+        if (this.opts.onWipe) this.opts.onWipe(this.wiped);
+      }
       // 偶尔落下一粒很淡的光
       if (this.trailDist > 70 && this.sparks.length < 16) {
         this.trailDist = 0;
@@ -1021,8 +1032,10 @@
           vx: (Math.random() - 0.5) * 10, vy: -6 - Math.random() * 8, t: this.t, s: 1.2 + Math.random() * 1.2 });
       }
     }
-    tl.push({ x: x, y: y, t: this.t, s: this.stroke, u: this.trailLen });
-    if (tl.length > 160) tl.shift();
+    if (auto) pen.last = { x: x, y: y }; else this.last = { x: x, y: y };
+    var tl = this.trail;
+    tl.push({ x: x, y: y, t: this.t, s: pen.s, u: pen.u });
+    if (tl.length > 200) tl.shift();
   };
 
   // Catmull-Rom 把稀疏的鼠标采样连成圆滑的中线，同时插值颜色位置和新旧程度
@@ -1051,10 +1064,12 @@
     x.save();
     if (n > 1) {
       // 按笔画分组，算出每个点的新旧程度
-      var strokes = [], cur = null, minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      // 两支笔的点在时间上是交错的，所以按笔画编号归组，而不是按前后相邻
+      var strokes = [], byId = {}, cur, minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
       for (var i = 0; i < n; i++) {
         var q = tl[i], k = Math.max(0, 1 - (now - q.t) / TRAIL_LIFE);
-        if (!cur || cur.s !== q.s) strokes.push(cur = { s: q.s, pts: [] });
+        cur = byId[q.s];
+        if (!cur) { cur = byId[q.s] = { s: q.s, pts: [] }; strokes.push(cur); }
         cur.pts.push({ x: q.x, y: q.y, u: q.u, e: k * k * (3 - 2 * k) });
         if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
         if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;

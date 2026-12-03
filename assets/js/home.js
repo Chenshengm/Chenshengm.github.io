@@ -18,7 +18,15 @@
 
   var hint = $("hero-hint");
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  hint.textContent = finePointer ? "移动鼠标，擦一擦窗上的雾" : "用手指划一划，擦擦窗户";
+  // 「虹」的时候雾已经散了，提示换成拖彩虹
+  function setHint() {
+    var bow = document.documentElement.getAttribute("data-theme") === "rainbow";
+    hint.textContent = bow
+      ? (finePointer ? "移动鼠标，拖出一道彩虹" : "用手指划一划，留下一道彩虹")
+      : (finePointer ? "移动鼠标，擦一擦窗上的雾" : "用手指划一划，擦擦窗户");
+  }
+  setHint();
+  window.addEventListener("themechange", setHint);
 
   var hero = document.querySelector(".hero");
   new window.Sky($("sky"), {

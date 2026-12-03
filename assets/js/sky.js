@@ -6,7 +6,8 @@
  *   上层：窗玻璃上的雾和水珠。雾可以被鼠标 / 手指擦掉，会慢慢重新起雾
  *
  * 三种天色：晴（light）、夜（dark）、虹（rainbow）。
- * 切到「虹」时，雨渐渐停下，主虹和副虹从左脚慢慢画到右脚，空气里浮起细小的光点；
+ * 切到「虹」时，雨渐渐停下，窗上的雾慢慢散去，主虹和副虹从左脚慢慢画到右脚，空气里浮起细小的光点；
+ * 这时鼠标 / 手指不再擦雾，而是在玻璃上拖出一道彩虹；
  * 云遮住太阳时彩虹会暗下去。彩虹的强度同步到 CSS 变量 --bow。
  */
 (function () {
@@ -41,7 +42,7 @@
       cloud: [255, 255, 255], shade: [150, 186, 230], cloudAlpha: 0.97,
       rain: [236, 246, 255], rainSun: [255, 248, 226], rainAlpha: 0.4,
       wire: [22, 50, 92], wireAlpha: 0.42,
-      fog: [222, 236, 252], fogAlpha: 0.3,
+      fog: [222, 236, 252], fogAlpha: 0,   // 雨停了，雾散了
       dropDark: [24, 62, 124], dropLight: [255, 255, 255],
       rays: 0.08, stars: false, moon: false, rainbow: true,
     },
@@ -153,6 +154,10 @@
     this.cloudSprites = new Map();
     this.motes = [];
     this.moteLevel = 0;
+    this.trail = [];
+    this.sparks = [];
+    this.trailDist = 0;
+    this.stroke = 0;
     window.Sky.current = this;
 
     var r = rng(7);
@@ -199,6 +204,10 @@
     if (pal === was) return;
     this.pal = pal;
     this.fogDirty = true;
+    if (this.fogLevel == null || this.reduce) this.fogLevel = pal.fogAlpha;
+    // 从「虹」回到晴或夜：窗上重新起一层均匀的雾，再慢慢浮现
+    if (was && was.rainbow && !pal.rainbow && this.fctx) this.fillFog(1);
+    if (!pal.rainbow) this.trail = [];
     // 换到「虹」：彩虹从头再画一遍
     if (pal.rainbow && (!was || !was.rainbow) && this.bow < 0.08) this.bowReveal = this.reduce ? 1 : 0;
     if (this.reduce) {
@@ -515,6 +524,7 @@
     f.globalCompositeOperation = "source-over";
   };
   Sky.prototype.wipeTo = function (x, y, r, fresh) {
+    if (this.pal.rainbow) return this.trailTo(x, y, fresh);
     var from = !fresh && this.last ? this.last : { x: x, y: y };
     var dx = x - from.x, dy = y - from.y, dist = Math.hypot(dx, dy);
     // 长笔划分段，只读取画笔附近的像素。
@@ -635,10 +645,21 @@
     if (!this.hasGlass) return;
 
     // 每隔一小段时间补雾，避免高刷新率下单帧的透明度被画布舍入为零。
-    this.fogElapsed += dt;
+    this.fogLevel = lerp(this.fogLevel, pal.fogAlpha, Math.min(1, dt * (pal.fogAlpha < this.fogLevel ? 0.9 : 0.6)));
+    if (Math.abs(this.fogLevel - pal.fogAlpha) < 0.008) this.fogLevel = pal.fogAlpha;
+    if (pal.fogAlpha > 0) this.fogElapsed += dt;
     if (this.fogElapsed >= 0.25) {
       this.fillFog(1 - Math.exp(-0.11 * this.fogElapsed));
       this.fogElapsed = 0;
+    }
+
+    // 彩虹拖尾：旧的点慢慢消失
+    var tl = this.trail, now = this.t;
+    while (tl.length && now - tl[0].t > TRAIL_LIFE) tl.shift();
+    for (var sp = this.sparks.length - 1; sp >= 0; sp--) {
+      var k2 = this.sparks[sp];
+      k2.x += k2.vx * dt; k2.y += k2.vy * dt; k2.vy += 30 * dt;
+      if (now - k2.t > 0.9) this.sparks.splice(sp, 1);
     }
 
     // 开场：像有人用手掌擦了一下窗
@@ -942,9 +963,11 @@
       tint.fillRect(0, 0, this.fog.width, this.fog.height);
       this.fogDirty = false;
     }
-    x.globalAlpha = pal.fogAlpha;
-    x.drawImage(this.fogTint, 0, 0, w, h);
-    x.globalAlpha = 1;
+    if (this.fogLevel > 0.004) {
+      x.globalAlpha = this.fogLevel;
+      x.drawImage(this.fogTint, 0, 0, w, h);
+      x.globalAlpha = 1;
+    }
 
     var spr = this.dropSprites(), half = DROP_S / 2;
     for (var i = 0; i < this.drops.length; i++) {
@@ -961,6 +984,118 @@
       }
     }
     x.globalAlpha = 1;
+    if (this.trail.length > 1 || this.sparks.length) this.drawTrail(x);
+  };
+
+  /* ---------- 彩虹拖尾 ---------- */
+  var TRAIL_LIFE = 0.9;
+  // 从外到内：红、橙、黄、绿、蓝、紫
+  var BANDS = [[238, 98, 114], [247, 160, 78], [249, 215, 96], [98, 198, 142], [86, 150, 234], [152, 112, 222]];
+  Sky.prototype.trailTo = function (x, y, fresh) {
+    if (this.reduce) return;
+    var tl = this.trail, last = tl[tl.length - 1];
+    if (fresh || !this.last) this.stroke++;
+    this.last = { x: x, y: y };
+    if (last && last.s === this.stroke) {
+      var d = Math.hypot(x - last.x, y - last.y);
+      if (d < 3) return;
+      this.trailDist += d;
+      this.wiped += d;
+      if (this.opts.onWipe) this.opts.onWipe(this.wiped);
+      // 一路洒下几粒光
+      while (this.trailDist > 26 && this.sparks.length < 48) {
+        this.trailDist -= 26;
+        var a = Math.random() * 6.283, v = 8 + Math.random() * 22;
+        this.sparks.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: this.t, c: BANDS[(Math.random() * 6) | 0], s: 2 + Math.random() * 3 });
+      }
+    }
+    tl.push({ x: x, y: y, t: this.t, s: this.stroke });
+    if (tl.length > 140) tl.shift();
+  };
+
+  Sky.prototype.drawTrail = function (x) {
+    var tl = this.trail, n = tl.length, now = this.t, w = this.w, h = this.h;
+    var bw = this.w < 700 ? 3.2 : 4.2;
+    x.save();
+    x.lineCap = "round";
+    x.lineJoin = "round";
+    if (n > 1) {
+      // 每个点的法线取前后两点的方向，转弯时色带不会打结
+      var nx = new Array(n), ny = new Array(n), ek = new Array(n);
+      var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      for (var i = 0; i < n; i++) {
+        var a = tl[i > 0 && tl[i - 1].s === tl[i].s ? i - 1 : i];
+        var b = tl[i < n - 1 && tl[i + 1].s === tl[i].s ? i + 1 : i];
+        var tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
+        nx[i] = -ty / l; ny[i] = tx / l;
+        var k = Math.max(0, 1 - (now - tl[i].t) / TRAIL_LIFE);
+        ek[i] = k * k * (3 - 2 * k);           // 越旧越细，尾巴收成一个点
+        if (tl[i].x < minX) minX = tl[i].x; if (tl[i].x > maxX) maxX = tl[i].x;
+        if (tl[i].y < minY) minY = tl[i].y; if (tl[i].y > maxY) maxY = tl[i].y;
+      }
+
+      // 柔光底：每一笔一条路径，宽度不变，不会有叠出来的接缝
+      x.strokeStyle = "rgba(255,255,255,0.22)";
+      x.lineWidth = bw * 6.5;
+      x.beginPath();
+      for (var g = 0; g < n; g++) {
+        if (ek[g] <= 0.3) continue;
+        if (g === 0 || tl[g - 1].s !== tl[g].s || ek[g - 1] <= 0.3) x.moveTo(tl[g].x, tl[g].y);
+        else x.lineTo(tl[g].x, tl[g].y);
+      }
+      x.stroke();
+
+      // 色带先用不透明的颜色画在离屏画布上，再整体半透明贴上去，接缝处不会发深
+      var pad = bw * 6 + 4;
+      var bx = Math.max(0, Math.floor(minX - pad)), by = Math.max(0, Math.floor(minY - pad));
+      var bx2 = Math.min(w, Math.ceil(maxX + pad)), by2 = Math.min(h, Math.ceil(maxY + pad));
+      if (bx2 > bx && by2 > by) {
+        var sc = this.g.width / w;
+        var tc = this.trailCanvas || (this.trailCanvas = document.createElement("canvas"));
+        if (tc.width !== this.g.width || tc.height !== this.g.height) { tc.width = this.g.width; tc.height = this.g.height; }
+        var y = this.trailCtx || (this.trailCtx = tc.getContext("2d"));
+        y.setTransform(sc, 0, 0, sc, 0, 0);
+        y.clearRect(bx, by, bx2 - bx, by2 - by);
+        y.lineCap = "round";
+        y.lineJoin = "round";
+        for (var c = 0; c < 6; c++) {
+          var off = (c - 2.5) * bw;
+          y.strokeStyle = rgba(BANDS[c], 1);
+          for (var j = 1; j < n; j++) {
+            var p = tl[j - 1], q = tl[j];
+            if (p.s !== q.s || ek[j] <= 0) continue;
+            y.lineWidth = bw * 1.25 * ek[j];
+            y.beginPath();
+            y.moveTo(p.x + nx[j - 1] * off * ek[j - 1], p.y + ny[j - 1] * off * ek[j - 1]);
+            y.lineTo(q.x + nx[j] * off * ek[j], q.y + ny[j] * off * ek[j]);
+            y.stroke();
+          }
+        }
+        x.globalAlpha = 0.82;
+        x.drawImage(tc, bx * sc, by * sc, (bx2 - bx) * sc, (by2 - by) * sc, bx, by, bx2 - bx, by2 - by);
+        x.globalAlpha = 1;
+      }
+    }
+
+    // 洒落的光点：小小的四角星
+    x.globalCompositeOperation = "lighter";
+    for (var m = 0; m < this.sparks.length; m++) {
+      var sp = this.sparks[m], age = (now - sp.t) / 0.9, al = age < 0.2 ? age / 0.2 : 1 - (age - 0.2) / 0.8;
+      if (al <= 0) continue;
+      var r = sp.s * (0.6 + 0.4 * al);
+      x.globalAlpha = al * 0.9;
+      x.fillStyle = rgba(sp.c, 1);
+      x.beginPath();
+      x.moveTo(sp.x, sp.y - r); x.lineTo(sp.x + r * 0.22, sp.y); x.lineTo(sp.x, sp.y + r); x.lineTo(sp.x - r * 0.22, sp.y);
+      x.closePath(); x.fill();
+      x.beginPath();
+      x.moveTo(sp.x - r, sp.y); x.lineTo(sp.x, sp.y + r * 0.22); x.lineTo(sp.x + r, sp.y); x.lineTo(sp.x, sp.y - r * 0.22);
+      x.closePath(); x.fill();
+      x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(sp.x, sp.y, r * 0.18, 0, 6.283); x.fill();
+    }
+    x.restore();
   };
 
   window.Sky = Sky;

@@ -1061,17 +1061,17 @@ a { color: inherit; text-decoration: none; }
 }
 
 [data-theme="rainbow"] {
-  --paper: #f3f5fb;        /* 珍珠白：带一点点蓝 */
-  --paper-2: #e9edf7;
-  --ink: #283146;          /* 雨后的深蓝墨 */
-  --mist: #69728c;
-  --sky: #a7c4ea;
-  --sun: #e2a043;
-  --sun-soft: rgba(236, 170, 90, 0.18);
-  --line: rgba(40, 49, 70, 0.12);
-  --glass: rgba(243, 245, 251, 0.74);
-  --code-bg: #eaeef8;
-  --selection: rgba(150, 120, 220, 0.24);
+  --paper: #edf4fc;        /* 被晴空映蓝的白 */
+  --paper-2: #e2ecf8;
+  --ink: #1c2e4c;          /* 雨后的深海蓝 */
+  --mist: #5a6e8e;
+  --sky: #6fa6e3;
+  --sun: #f0a53a;
+  --sun-soft: rgba(240, 165, 58, 0.18);
+  --line: rgba(28, 46, 76, 0.12);
+  --glass: rgba(237, 244, 252, 0.74);
+  --code-bg: #e2ebf8;
+  --selection: rgba(110, 140, 230, 0.24);
   color-scheme: light;
 }
 
@@ -1142,6 +1142,18 @@ a { color: inherit; text-decoration: none; }
 [data-theme="rainbow"] .theme-toggle::before { opacity: 1; animation: ring-spin 6s linear infinite; }
 @keyframes ring-spin { to { transform: rotate(1turn); } }
 
+/* 导航还浮在深蓝的天上时，文字换成白色 */
+[data-theme="rainbow"] .nav:not(.is-solid) {
+  color: #f6faff;
+  text-shadow: 0 1px 10px rgba(16, 48, 100, 0.28);
+}
+[data-theme="rainbow"] .nav:not(.is-solid) .nav-links a,
+[data-theme="rainbow"] .nav:not(.is-solid) #music-now,
+[data-theme="rainbow"] .nav:not(.is-solid) #music-mute { color: rgba(246, 250, 255, 0.86); }
+[data-theme="rainbow"] .nav:not(.is-solid) .nav-links a:hover,
+[data-theme="rainbow"] .nav:not(.is-solid) .nav-links a[aria-current="true"] { color: #fff; }
+[data-theme="rainbow"] .nav:not(.is-solid) .theme-toggle { background: rgba(255, 255, 255, 0.16); }
+
 /* 区块标题下的一小笔光谱 */
 [data-theme="rainbow"] .section-title {
   background: linear-gradient(90deg, var(--spectrum)) no-repeat 0.1em 100% / 2.4em 2px;
@@ -1174,6 +1186,84 @@ a { color: inherit; text-decoration: none; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+
+/* ============================================================
+   晴 / 夜 的页面适配：和「虹」同一套手法
+   每种天色都有：正文背后一层预先画好的底图、导航下沿一道细线、
+   区块标题下的一小笔、主题按钮外的一圈光、页脚那句话的颜色。
+   全部是静态图片和渐变，不占用逐帧绘制。
+   ============================================================ */
+
+/* 晴：窗边斜照进来的阳光 */
+[data-theme="light"] main {
+  background: url("../img/sun-wash.webp") center / 100% 100% no-repeat;
+}
+[data-theme="light"] .nav::after {
+  background: linear-gradient(90deg, transparent 4%, rgba(217, 172, 85, 0.55) 30%, rgba(157, 187, 208, 0.6) 70%, transparent 96%);
+  opacity: 0.85;
+  transform: none;
+}
+[data-theme="light"] .section-title {
+  background: linear-gradient(90deg, var(--sun), rgba(217, 172, 85, 0)) no-repeat 0.1em 100% / 2.4em 2px;
+  padding-bottom: 0.3em;
+}
+[data-theme="light"] .theme-toggle::before {
+  background: linear-gradient(135deg, #f0cf8a, rgba(240, 207, 138, 0.15) 55%, #9dbbd0);
+  opacity: 0.9;
+}
+[data-theme="light"] .footer-line {
+  background: linear-gradient(90deg, var(--ink) 30%, #b5873a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="light"] .progress { background: linear-gradient(90deg, #ecc983, var(--sun)); }
+
+/* 夜：月光、星星，和一点点紫 */
+[data-theme="dark"] main {
+  background:
+    url("../img/night-stars.webp") 0 0 / 320px 320px repeat,
+    url("../img/night-wash.webp") center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .nav::after {
+  background: linear-gradient(90deg, transparent 4%, rgba(150, 182, 228, 0.5) 30%, rgba(214, 226, 243, 0.7) 50%, rgba(170, 156, 226, 0.5) 70%, transparent 96%);
+  opacity: 0.75;
+  transform: none;
+}
+[data-theme="dark"] .section-title {
+  background: linear-gradient(90deg, #cfdcf0, rgba(207, 220, 240, 0)) no-repeat 0.1em 100% / 2.4em 2px;
+  padding-bottom: 0.3em;
+}
+[data-theme="dark"] .theme-toggle::before {
+  background: linear-gradient(135deg, #d6e2f3, rgba(214, 226, 243, 0.1) 55%, #8f86d6);
+  opacity: 0.7;
+}
+/* 名字被月光照着：一层静止的银蓝 */
+[data-theme="dark"] .hero-name { text-shadow: 0 0 40px transparent, 0 0 2px transparent; }
+[data-theme="dark"] .hero-name .ch {
+  background-image: linear-gradient(100deg, #eef3fa, #a9c4ea 30%, #eef3fa 55%, #c2b6ee 80%, #eef3fa);
+  color: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+[data-theme="dark"] .footer-line {
+  background: linear-gradient(90deg, #e3ebf6, #a9c4ea 60%, #c2b6ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .project-link::before {
+  background: linear-gradient(100deg, transparent 20%, rgba(170, 198, 236, 0.1) 45%, rgba(194, 182, 238, 0.08) 58%, transparent 80%);
+}
+[data-theme="dark"] .entry-title,
+[data-theme="dark"] .prose a,
+[data-theme="dark"] .footer-links a:hover {
+  background-image: linear-gradient(90deg, #a9c4ea, #c2b6ee);
+}
+[data-theme="dark"] .progress { background: linear-gradient(90deg, #6f8fb8, #d6e2f3); }
+[data-theme="dark"] .contribution-card {
+  --level0: #223142; --level1: #2c4a6b; --level2: #3e6a99;
+  --level3: #739fd0; --level4: #c4d8f2;
 }
 
 /* 点击特效的画布 */

@@ -57,7 +57,7 @@
   // 三种天色依次切换：晴 → 夜 → 虹
   var THEMES = ["light", "dark", "rainbow"];
   var THEME_NAME = { light: "晴天", dark: "夜晚", rainbow: "彩虹" };
-  var THEME_COLOR = { light: "#eff3f4", dark: "#17212b", rainbow: "#f3f5fb" };
+  var THEME_COLOR = { light: "#eff3f4", dark: "#17212b", rainbow: "#edf4fc" };
   function currentTheme() {
     var t = root.getAttribute("data-theme");
     return THEMES.indexOf(t) >= 0 ? t : "light";

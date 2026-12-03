@@ -33,19 +33,20 @@
       dropDark: [0, 0, 0], dropLight: [196, 214, 234],
       rays: 0.028, stars: true, moon: true,
     },
-    // 雨刚停、天被洗过一遍：更清透的蓝，更亮的太阳
+    // 雨刚停、天被洗过一遍：高处是很深的湛蓝，近地平线才淡成水色。
+    // 玻璃上的雾也薄了，和「晴」那种灰蒙蒙的天拉开距离。
     rainbow: {
-      top: [112, 164, 214], mid: [176, 208, 236], bottom: [241, 240, 236],
-      glow: [255, 230, 176], core: [255, 252, 242], coreEdge: [255, 234, 188],
-      cloud: [255, 255, 255], shade: [192, 210, 232], cloudAlpha: 0.9,
-      rain: [255, 255, 255], rainSun: [255, 240, 204], rainAlpha: 0.45,
-      wire: [58, 72, 94], wireAlpha: 0.5,
-      fog: [238, 242, 250], fogAlpha: 0.5,
-      dropDark: [58, 78, 110], dropLight: [255, 255, 255],
-      rays: 0.06, stars: false, moon: false, rainbow: true,
+      top: [28, 98, 190], mid: [86, 154, 226], bottom: [196, 226, 248],
+      glow: [255, 246, 222], core: [255, 255, 252], coreEdge: [255, 244, 214],
+      cloud: [255, 255, 255], shade: [150, 186, 230], cloudAlpha: 0.97,
+      rain: [236, 246, 255], rainSun: [255, 248, 226], rainAlpha: 0.4,
+      wire: [22, 50, 92], wireAlpha: 0.42,
+      fog: [222, 236, 252], fogAlpha: 0.3,
+      dropDark: [24, 62, 124], dropLight: [255, 255, 255],
+      rays: 0.08, stars: false, moon: false, rainbow: true,
     },
   };
-  var BOW = { alpha: 0.88, inner: 0.15 };
+  var BOW = { alpha: 0.94, inner: 0.2 };
 
   // 彩虹的颜色，从内圈（紫）到外圈（红）
   var SPECTRUM = [
@@ -111,6 +112,11 @@
     this.opts = opts || {};
     this.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.hasGlass = this.opts.glass !== false;
+    // 画质：核心少或开了省流量就直接用省电档；运行中掉帧也会自动降档，之后不再升回去。
+    var conn = navigator.connection || {};
+    this.lowPower = !!conn.saveData || (navigator.hardwareConcurrency || 8) <= 4;
+    this.ema = 0;
+    this.frames = 0;
 
     this.c = document.createElement("canvas");
     this.c.className = "sky-canvas";
@@ -207,15 +213,17 @@
     var rect = this.el.getBoundingClientRect();
     var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
     if (w === this.w && h === this.h) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    // 天空本身都是柔和的渐变和云，分辨率可以低一点；玻璃上的水珠需要更清楚。
+    var dev = window.devicePixelRatio || 1;
+    var dpr = Math.min(dev, this.lowPower ? 1 : 1.25), gdpr = Math.min(dev, this.lowPower ? 1 : 1.5);
     this.w = w; this.h = h; this.dpr = dpr;
-    [this.c, this.g].forEach(function (cv) {
-      if (!cv) return;
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
-    });
+    this.c.width = Math.round(w * dpr); this.c.height = Math.round(h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (this.gctx) this.gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.g) {
+      this.g.width = Math.round(w * gdpr); this.g.height = Math.round(h * gdpr);
+      this.gctx.setTransform(gdpr, 0, 0, gdpr, 0, 0);
+    }
+    this.baseDirty = true;
 
     if (this.fog) {
       // 保留已经擦掉的部分
@@ -346,7 +354,7 @@
   /* ---------- 光点：雨后空气里浮着的细小水汽，偶尔折出一点颜色 ---------- */
   var MOTE_HUES = [[255, 250, 236], [255, 214, 222], [255, 236, 196], [214, 244, 226], [214, 230, 255], [232, 220, 255]];
   Sky.prototype.updateMotes = function (dt) {
-    var w = this.w, h = this.h, want = Math.round(46 * this.scale + 14);
+    var w = this.w, h = this.h, want = Math.round((46 * this.scale + 14) * (this.lowPower ? 0.5 : 1));
     while (this.motes.length < want) {
       this.motes.push({
         x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.5,
@@ -462,13 +470,23 @@
     var self = this, prev = performance.now();
     function loop(now) {
       if (!self.running) return;
+      self.raf = requestAnimationFrame(loop);
+      // 高刷屏上最多 60 帧，省电档 30 帧。
+      if (now - prev < (self.lowPower ? 31 : 15.5)) return;
       var dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
+      self.ema = self.ema ? self.ema * 0.94 + dt * 60 : dt * 1000;
+      if (!self.lowPower && ++self.frames > 90 && self.ema > 24) self.degrade();
       self.update(dt);
       self.render();
-      self.raf = requestAnimationFrame(loop);
     }
     this.raf = requestAnimationFrame(loop);
+  };
+  Sky.prototype.degrade = function () {
+    this.lowPower = true;
+    this.w = -1;            // 强制按省电档的分辨率重建画布（擦过的雾会保留）
+    this.resize();
+    if (this.motes.length > 30) this.motes.length = 30;
   };
   Sky.prototype.stop = function () { this.running = false; cancelAnimationFrame(this.raf); };
   Sky.prototype.frame = function () { this.update(0); this.render(); };
@@ -596,7 +614,7 @@
 
     // 雨丝
     if (!this.reduce) {
-      var n = this.rainLevel * 150 * this.scale * dt, acc = n;
+      var n = this.rainLevel * (this.lowPower ? 80 : 150) * this.scale * dt, acc = n;
       while (acc > 0) {
         if (Math.random() < acc && this.streaks.length < 260) {
           var len = 12 + Math.random() * 16;
@@ -677,13 +695,17 @@
     }
   };
 
-  /* ---------- 绘制 ---------- */
-  Sky.prototype.render = function () {
-    var x = this.ctx, w = this.w, h = this.h, pal = this.pal, t = this.t;
-    var sx = this.sun.x - this.par.x * 24, sy = this.sun.y - this.par.y * 16, sr = this.sun.r;
-    var lit = 1 - this.occl * 0.6;
+  /* ---------- 底图：天空渐变、星星、光晕、光线 ---------- */
+  Sky.prototype.drawBase = function (lit) {
+    var w = this.w, h = this.h, pal = this.pal, t = this.t;
+    var b = this.base || (this.base = document.createElement("canvas"));
+    var bw = Math.max(1, Math.ceil(w / 2)), bh = Math.max(1, Math.ceil(h / 2));
+    if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; }
+    var x = this.bctx || (this.bctx = b.getContext("2d"));
+    x.setTransform(bw / w, 0, 0, bh / h, 0, 0);
+    x.globalCompositeOperation = "source-over";
+    x.globalAlpha = 1;
 
-    // 天空
     var g = x.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, rgba(pal.top, 1));
     g.addColorStop(0.55, rgba(pal.mid, 1));
@@ -691,17 +713,15 @@
     x.fillStyle = g;
     x.fillRect(0, 0, w, h);
 
-    // 星星（夜里）
     if (pal.stars) {
+      x.fillStyle = "rgba(220,230,245,0.42)";
       for (var i = 0; i < this.stars.length; i++) {
         var s = this.stars[i];
-        x.fillStyle = "rgba(220,230,245," + (0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph))) + ")";
         x.beginPath(); x.arc(s.x * w, s.y * h, s.r, 0, 6.283); x.fill();
       }
     }
 
-    // 光晕
-    var G = Math.max(w, h) * 0.62;
+    var sx = this.sun.x, sy = this.sun.y, G = Math.max(w, h) * 0.62;
     var gl = x.createRadialGradient(sx, sy, 0, sx, sy, G);
     gl.addColorStop(0, rgba(pal.glow, 0.6 * lit));
     gl.addColorStop(0.22, rgba(pal.glow, 0.24 * lit));
@@ -709,8 +729,6 @@
     x.fillStyle = gl;
     x.fillRect(0, 0, w, h);
 
-    // 光线
-    x.save();
     x.globalCompositeOperation = "lighter";
     var L = Math.max(w, h) * 0.85;
     for (var r = 0; r < 8; r++) {
@@ -729,7 +747,71 @@
       x.closePath();
       x.fill();
     }
-    x.restore();
+    x.globalCompositeOperation = "source-over";
+    this.baseDirty = false;
+    this.basePal = pal;
+    this.baseLit = lit;
+    this.baseT = t;
+  };
+
+  /* ---------- 水珠贴图：每种天色画一次，之后逐帧只缩放贴上去 ---------- */
+  var DROP_R = 20, DROP_S = 52;
+  Sky.prototype.dropSprites = function () {
+    var pal = this.pal;
+    if (this.dropPal === pal) return this.dropSpr;
+    var c = DROP_S / 2, R = DROP_R;
+    var body = document.createElement("canvas");
+    body.width = body.height = DROP_S;
+    var x = body.getContext("2d");
+    x.fillStyle = rgba(pal.dropDark, 0.2);
+    x.beginPath(); x.arc(c, c + R * 0.12, R * 1.1, 0, 6.283); x.fill();
+    var g = x.createLinearGradient(0, c - R, 0, c + R);
+    g.addColorStop(0, rgba(pal.dropDark, 0.16));
+    g.addColorStop(1, rgba(pal.dropLight, 0.5));
+    x.fillStyle = g;
+    x.beginPath(); x.arc(c, c, R, 0, 6.283); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.85)";
+    x.beginPath(); x.arc(c - R * 0.35, c - R * 0.4, R * 0.27, 0, 6.283); x.fill();
+
+    // 彩虹天：每颗水珠底下映着一小段光谱
+    var glint = document.createElement("canvas");
+    glint.width = glint.height = DROP_S;
+    var y = glint.getContext("2d");
+    var sg = y.createLinearGradient(c - R, 0, c + R, 0);
+    sg.addColorStop(0, "rgb(150,110,220)");
+    sg.addColorStop(0.35, "rgb(96,196,150)");
+    sg.addColorStop(0.65, "rgb(250,222,110)");
+    sg.addColorStop(1, "rgb(232,96,112)");
+    y.strokeStyle = sg;
+    y.lineWidth = R * 0.3;
+    y.beginPath(); y.arc(c, c, R * 0.62, 0.2 * Math.PI, 0.8 * Math.PI); y.stroke();
+
+    this.dropPal = pal;
+    this.dropSpr = { body: body, glint: glint };
+    return this.dropSpr;
+  };
+
+  /* ---------- 绘制 ---------- */
+  Sky.prototype.render = function () {
+    var x = this.ctx, w = this.w, h = this.h, pal = this.pal, t = this.t;
+    var sx = this.sun.x - this.par.x * 24, sy = this.sun.y - this.par.y * 16, sr = this.sun.r;
+    var lit = 1 - this.occl * 0.6;
+
+    // 天空、星星、光晕和光线变化都很慢：画在半分辨率的底图上，每秒只重画几次
+    if (this.baseDirty || this.basePal !== pal || Math.abs(lit - this.baseLit) > 0.02 || t - this.baseT > 0.12 || !this.running) {
+      this.drawBase(lit);
+    }
+    x.drawImage(this.base, 0, 0, w, h);
+    var G = Math.max(w, h) * 0.62;
+
+    // 只有一小部分星星逐帧闪烁
+    if (pal.stars) {
+      for (var i = 0; i < 28; i++) {
+        var s = this.stars[i], tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
+        x.fillStyle = "rgba(226,234,248," + (0.45 * tw).toFixed(3) + ")";
+        x.beginPath(); x.arc(s.x * w, s.y * h, s.r + 0.2, 0, 6.283); x.fill();
+      }
+    }
 
     // 太阳 / 月亮
     var halo = x.createRadialGradient(sx, sy, sr * 0.6, sx, sy, sr * 3.4);
@@ -765,7 +847,7 @@
     x.globalAlpha = 1;
 
     // 彩虹：云遮住太阳时会暗下去
-    var vis = this.bow * (1 - this.occl * 0.7) * (0.94 + 0.06 * Math.sin(t * 0.9));
+    var vis = this.bow * (1 - this.occl * 0.7);
     this.bowVis = vis;
     if (vis > 0.003 && this.bowCanvas) this.drawBow(x, vis);
 
@@ -864,32 +946,18 @@
     x.drawImage(this.fogTint, 0, 0, w, h);
     x.globalAlpha = 1;
 
+    var spr = this.dropSprites(), half = DROP_S / 2;
     for (var i = 0; i < this.drops.length; i++) {
-      var d = this.drops[i], r = d.r, ry = d.slide ? r * 1.25 : r;
+      var d = this.drops[i];
       if (d.a <= 0) continue;
-      x.globalAlpha = Math.max(0, Math.min(1, d.a));
-      // 边缘的暗影
-      x.fillStyle = rgba(pal.dropDark, 0.2);
-      x.beginPath(); x.ellipse(d.x, d.y + 0.6, r + 0.5, ry + 0.6, 0, 0, 6.283); x.fill();
-      // 折射：上暗下亮
-      var g = x.createLinearGradient(0, d.y - ry, 0, d.y + ry);
-      g.addColorStop(0, rgba(pal.dropDark, 0.16));
-      g.addColorStop(1, rgba(pal.dropLight, 0.5));
-      x.fillStyle = g;
-      x.beginPath(); x.ellipse(d.x, d.y, r, ry, 0, 0, 6.283); x.fill();
-      // 高光
-      x.fillStyle = "rgba(255,255,255,0.85)";
-      x.beginPath(); x.arc(d.x - r * 0.35, d.y - ry * 0.4, Math.max(0.5, r * 0.27), 0, 6.283); x.fill();
-      // 有彩虹的时候，每颗水珠底下也藏着一小段光谱
-      if (bv > 0.05 && r > 1.7) {
-        var sg = x.createLinearGradient(d.x - r, 0, d.x + r, 0);
-        sg.addColorStop(0, "rgba(150,110,220," + bv + ")");
-        sg.addColorStop(0.35, "rgba(96,196,150," + bv + ")");
-        sg.addColorStop(0.65, "rgba(250,222,110," + bv + ")");
-        sg.addColorStop(1, "rgba(232,96,112," + bv + ")");
-        x.strokeStyle = sg;
-        x.lineWidth = Math.max(0.6, r * 0.3);
-        x.beginPath(); x.ellipse(d.x, d.y, r * 0.62, ry * 0.62, 0, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke();
+      var k = d.r / DROP_R, sy = d.slide ? 1.25 : 1;
+      var a = Math.max(0, Math.min(1, d.a));
+      var dx = d.x - half * k, dy = d.y - half * k * sy, dw = DROP_S * k, dh = DROP_S * k * sy;
+      x.globalAlpha = a;
+      x.drawImage(spr.body, dx, dy, dw, dh);
+      if (bv > 0.05 && d.r > 1.7) {
+        x.globalAlpha = a * bv;
+        x.drawImage(spr.glint, dx, dy, dw, dh);
       }
     }
     x.globalAlpha = 1;

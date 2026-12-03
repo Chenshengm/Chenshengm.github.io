@@ -87,9 +87,8 @@
               '<div class="entry-date"><time class="entry-day" datetime="' + esc(p.date) + '">' + esc(X.blogDate(p.date)) + "</time></div>" +
               '<div class="entry-body"><h4 class="entry-title">' + esc(p.title) + "</h4>" +
               (p.summary ? '<p class="entry-summary">' + esc(p.summary) + "</p>" : "") +
-              (p.tags && p.tags.length
-                ? '<ul class="entry-meta">' + p.tags.map(function (t) { return "<li>#" + esc(t) + "</li>"; }).join("") + "</ul>"
-                : "") +
+              '<ul class="entry-meta">' + (p.tags || []).map(function (t) { return "<li>#" + esc(t) + "</li>"; }).join("") +
+              '<li data-post-views="' + esc(p.slug) + '" hidden></li></ul>' +
               "</div></a></li>"
             );
           }).join("") + "</ol></div>"
@@ -99,6 +98,7 @@
 
   /* ---------- 公共部分 ---------- */
   X.renderFooter();
+  X.loadViewCounts();
   X.initNav({ solidAfter: function () { return hero.offsetHeight - 80; } });
   X.initReveal();
 

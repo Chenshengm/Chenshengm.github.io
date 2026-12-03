@@ -37,6 +37,7 @@
       '<p class="post-diaryline">' +
       '<time datetime="' + esc(post.date) + '">' + esc(post.date.replace(/-/g, "/")) + "</time>" +
       (minutes ? "<span>约 " + minutes + " 分钟读完</span>" : "") +
+      (minutes ? '<span id="post-views" hidden></span>' : "") +
       "</p>" +
       '<h1 class="post-title">' + esc(post.title) + "</h1>" +
       (post.tags && post.tags.length
@@ -91,6 +92,7 @@
       });
 
       renderEnd();
+      X.loadViewCounts(slug);
       if (location.hash) {
         var target = document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView();

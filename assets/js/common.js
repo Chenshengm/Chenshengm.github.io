@@ -147,7 +147,67 @@
       '<div class="wrap">' +
       '<p class="footer-line" data-reveal>' + esc(S.footer || "") + "</p>" +
       '<div class="footer-row"><ul class="footer-links">' + links + "</ul>" +
+      '<small id="site-views" hidden></small>' +
       "<small>© " + new Date().getFullYear() + " " + esc(S.name || "") + "</small></div></div>";
+  }
+
+  function loadViewCounts(postSlug) {
+    if (location.hostname !== "chenshengm.github.io") return;
+
+    // 不蒜子按路径区分文章。使用原稿路径，让同一篇的分享参数和锚点共用计数。
+    function counts(slug, method) {
+      var path = slug ? "/posts/" + encodeURIComponent(slug) + ".md" : "/";
+      return fetch("https://bsz.iirose.cn/api", {
+        method: method,
+        headers: { "x-bsz-referer": location.origin + path },
+        referrerPolicy: "origin",
+        credentials: "omit",
+        cache: "no-store",
+        signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined,
+      }).then(function (r) {
+        if (!r.ok) throw new Error("Counter unavailable");
+        return r.json();
+      }).then(function (result) {
+        if (!result.success || !result.data) throw new Error("Invalid counter response");
+        return result.data;
+      });
+    }
+
+    function show(el, label, value) {
+      el.textContent = Number.isSafeInteger(value) && value >= 0
+        ? label + " " + value.toLocaleString("zh-CN") + " 次"
+        : label + "暂不可用";
+      el.hidden = false;
+    }
+
+    var site = document.getElementById("site-views");
+    var post = document.getElementById("post-views");
+    counts(postSlug, "POST").then(function (data) {
+      show(site, "全站访问量", data.site_pv);
+      if (post) show(post, "浏览量", data.page_pv);
+    }).catch(function () {
+      show(site, "全站访问量");
+      if (post) show(post, "浏览量");
+    });
+
+    function readEntry(el) {
+      var target = el.querySelector("[data-post-views]");
+      counts(target.dataset.postViews, "GET").then(function (data) {
+        show(target, "浏览量", data.page_pv);
+      }).catch(function () { show(target, "浏览量"); });
+    }
+
+    var entries = document.querySelectorAll("#diary-list .entry");
+    if (!entries.length) return;
+    if (!window.IntersectionObserver) return entries.forEach(readEntry);
+    var observer = new IntersectionObserver(function (items) {
+      items.forEach(function (item) {
+        if (!item.isIntersecting) return;
+        observer.unobserve(item.target);
+        readEntry(item.target);
+      });
+    }, { rootMargin: "250px" });
+    entries.forEach(function (el) { observer.observe(el); });
   }
 
   window.XQT = {
@@ -159,6 +219,7 @@
     initNav: initNav,
     initReveal: initReveal,
     renderFooter: renderFooter,
+    loadViewCounts: loadViewCounts,
     reduceMotion: reduceMotion,
     theme: currentTheme,
   };

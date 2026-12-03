@@ -6,25 +6,25 @@
 
 > 当天还存档了使用的简单测试
 >
-> ![bd5e07d1c83b83a01e1008d14afc0542](E:\Documents\Chenshengm.github.io\posts\images\claude\bd5e07d1c83b83a01e1008d14afc0542.jpg)
+> ![bd5e07d1c83b83a01e1008d14afc0542](images/claude/bd5e07d1c83b83a01e1008d14afc0542.jpg)
 >
 > 那时候正在上数据结构课，顺手问了他一个树的问题：
 >
-> ![fb51bec99980931ed82f8d45ffd7ccd1](E:\Documents\Chenshengm.github.io\posts\images\claude\fb51bec99980931ed82f8d45ffd7ccd1.jpg)
+> ![fb51bec99980931ed82f8d45ffd7ccd1](images/claude/fb51bec99980931ed82f8d45ffd7ccd1.jpg)
 >
 > 能写出来像代码的东西，但是很快就被截断了，或者说只是一个空空的框架。但是我当时写这样的代码就要花费几个小时的时间，而它只需要几分钟，我已经很震撼了。
 >
 > 对于latex等的支持就更差了，这是前端渲染没跟上(?) 当时的上下文好短啊，想要回答一个问题，必须要说很多遍“继续”！
 >
-> ![b4d4df27ad8b6fe9dc27022c6589e352](E:\Documents\Chenshengm.github.io\posts\images\claude\b4d4df27ad8b6fe9dc27022c6589e352.jpg)
+> ![b4d4df27ad8b6fe9dc27022c6589e352](images/claude/b4d4df27ad8b6fe9dc27022c6589e352.jpg)
 >
 > 当时只有chat，没有harness，但是我已经看到了很远...我提了这样一个问题：
 >
-> ![7fe23c93b35851e3c0ad7c712772aa30](E:\Documents\Chenshengm.github.io\posts\images\claude\7fe23c93b35851e3c0ad7c712772aa30.jpg)
+> ![7fe23c93b35851e3c0ad7c712772aa30](images/claude/7fe23c93b35851e3c0ad7c712772aa30.jpg)
 >
 > agent?! RSI?!
 >
-> ![a7d9d33d0a5592f8eeda5abd4b9a02c4](E:\Documents\Chenshengm.github.io\posts\images\claude\a7d9d33d0a5592f8eeda5abd4b9a02c4.jpg)
+> ![a7d9d33d0a5592f8eeda5abd4b9a02c4](images/claude/a7d9d33d0a5592f8eeda5abd4b9a02c4.jpg)
 >
 > 这句话...就连chatgpt也不能想到，仅仅几年后他就会成为大家身边最熟悉编程的朋友和专业人士。
 
@@ -42,15 +42,15 @@ chatgpt之后，第一个出来的国产模型是文心一言，我也第一时�
 
 《星之卡比》可以看出来训练数据里有卡比的影子，不过可能当时的架构是先文字理解再控制生图，文字理解的时候模型没法理解这个“星”是何物。
 
-![f4b12a3f0ff843fb79e1eab2739846b2](E:\Documents\Chenshengm.github.io\posts\images\claude\f4b12a3f0ff843fb79e1eab2739846b2.jpg)
+![f4b12a3f0ff843fb79e1eab2739846b2](images/claude/f4b12a3f0ff843fb79e1eab2739846b2.jpg)
 
 这个就更离奇一些，直接无法理解了，试了三遍，都是随机生图，模型摆烂了（）
 
-![3b030d47bdb2cb053be8a0f6dfac557a](E:\Documents\Chenshengm.github.io\posts\images\claude\3b030d47bdb2cb053be8a0f6dfac557a.jpg)
+![3b030d47bdb2cb053be8a0f6dfac557a](images/claude/3b030d47bdb2cb053be8a0f6dfac557a.jpg)
 
 文心一言的安全防御还仅仅是检索词语黑名单，但是白色丝袜为什么不行！
 
-![9e8ac9574a9db2dc1af54f218b303291](E:\Documents\Chenshengm.github.io\posts\images\claude\9e8ac9574a9db2dc1af54f218b303291.jpg)
+![9e8ac9574a9db2dc1af54f218b303291](images/claude/9e8ac9574a9db2dc1af54f218b303291.jpg)
 
 2023 年 3 月 15 日，claude正式发布，作为一个什么都要尝尝鲜的人，我也注册了一个账号（当初的claude甚至可以用中国手机号注册，现在已经开始反人类了），这个具体的聊天记录我没有存档
 

@@ -49,7 +49,7 @@ window.SITE = {
   // —— 联系方式（不需要的删掉即可）——
   links: [
     { label: "GitHub", url: "https://github.com/Chenshengm" },
-    { label: "Mail", url: "mailto:wsfkmlalala@eqq.com" },
+    { label: "Mail", url: "mailto:wsfkmlalala@qq.com" },
   ],
 
   // —— 项目 ——

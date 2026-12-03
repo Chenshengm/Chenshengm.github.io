@@ -7,7 +7,7 @@
  *
  * 三种天色：晴（light）、夜（dark）、虹（rainbow）。
  * 切到「虹」时，雨渐渐停下，窗上的雾慢慢散去，主虹和副虹从左脚慢慢画到右脚，空气里浮起细小的光点；
- * 这时鼠标 / 手指不再擦雾，而是在玻璃上拖出一道彩虹；
+ * 这时鼠标 / 手指不再擦雾，而是像拿着一支七彩的笔，在玻璃上画出一道会发光、慢慢淡去的线；
  * 云遮住太阳时彩虹会暗下去。彩虹的强度同步到 CSS 变量 --bow。
  */
 (function () {
@@ -157,6 +157,7 @@
     this.trail = [];
     this.sparks = [];
     this.trailDist = 0;
+    this.trailHue = Math.random() * 360;
     this.stroke = 0;
     window.Sky.current = this;
 
@@ -987,10 +988,12 @@
     if (this.trail.length > 1 || this.sparks.length) this.drawTrail(x);
   };
 
-  /* ---------- 彩虹拖尾 ---------- */
-  var TRAIL_LIFE = 0.9;
-  // 从外到内：红、橙、黄、绿、蓝、紫
-  var BANDS = [[238, 98, 114], [247, 160, 78], [249, 215, 96], [98, 198, 142], [86, 150, 234], [152, 112, 222]];
+  /* ---------- 彩虹拖尾：一支七彩的笔 ---------- */
+  // 颜色沿着笔画慢慢转过一整圈色相；笔画越旧越细，最后收成一个点。
+  // 光晕用「缩小再放大」的办法做出模糊，不依赖 canvas filter，各浏览器都一样。
+  var TRAIL_LIFE = 0.9, HUE_PER_PX = 0.9, GLOW = 6;
+  function hsl(h, s, l) { return "hsl(" + (h % 360).toFixed(1) + "," + s + "%," + l + "%)"; }
+
   Sky.prototype.trailTo = function (x, y, fresh) {
     if (this.reduce) return;
     var tl = this.trail, last = tl[tl.length - 1];
@@ -998,56 +1001,36 @@
     this.last = { x: x, y: y };
     if (last && last.s === this.stroke) {
       var d = Math.hypot(x - last.x, y - last.y);
-      if (d < 3) return;
+      if (d < 2.5) return;
+      this.trailHue += d * HUE_PER_PX;
       this.trailDist += d;
       this.wiped += d;
       if (this.opts.onWipe) this.opts.onWipe(this.wiped);
-      // 一路洒下几粒光
-      while (this.trailDist > 26 && this.sparks.length < 48) {
-        this.trailDist -= 26;
-        var a = Math.random() * 6.283, v = 8 + Math.random() * 22;
-        this.sparks.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 14,
-          vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: this.t, c: BANDS[(Math.random() * 6) | 0], s: 2 + Math.random() * 3 });
+      // 一路洒下几粒同色的光
+      while (this.trailDist > 34 && this.sparks.length < 40) {
+        this.trailDist -= 34;
+        var a = Math.random() * 6.283, v = 8 + Math.random() * 20;
+        this.sparks.push({ x: x + (Math.random() - 0.5) * 12, y: y + (Math.random() - 0.5) * 12,
+          vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: this.t, c: hsl(this.trailHue, 100, 80), s: 2 + Math.random() * 2.6 });
       }
     }
-    tl.push({ x: x, y: y, t: this.t, s: this.stroke });
-    if (tl.length > 140) tl.shift();
+    tl.push({ x: x, y: y, t: this.t, s: this.stroke, h: this.trailHue });
+    if (tl.length > 160) tl.shift();
   };
 
   Sky.prototype.drawTrail = function (x) {
     var tl = this.trail, n = tl.length, now = this.t, w = this.w, h = this.h;
-    var bw = this.w < 700 ? 3.2 : 4.2;
+    var W = this.w < 700 ? 8 : 10;
     x.save();
-    x.lineCap = "round";
-    x.lineJoin = "round";
     if (n > 1) {
-      // 每个点的法线取前后两点的方向，转弯时色带不会打结
-      var nx = new Array(n), ny = new Array(n), ek = new Array(n);
-      var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      var ek = new Array(n), minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
       for (var i = 0; i < n; i++) {
-        var a = tl[i > 0 && tl[i - 1].s === tl[i].s ? i - 1 : i];
-        var b = tl[i < n - 1 && tl[i + 1].s === tl[i].s ? i + 1 : i];
-        var tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
-        nx[i] = -ty / l; ny[i] = tx / l;
         var k = Math.max(0, 1 - (now - tl[i].t) / TRAIL_LIFE);
-        ek[i] = k * k * (3 - 2 * k);           // 越旧越细，尾巴收成一个点
+        ek[i] = k * k * (3 - 2 * k);
         if (tl[i].x < minX) minX = tl[i].x; if (tl[i].x > maxX) maxX = tl[i].x;
         if (tl[i].y < minY) minY = tl[i].y; if (tl[i].y > maxY) maxY = tl[i].y;
       }
-
-      // 柔光底：每一笔一条路径，宽度不变，不会有叠出来的接缝
-      x.strokeStyle = "rgba(255,255,255,0.22)";
-      x.lineWidth = bw * 6.5;
-      x.beginPath();
-      for (var g = 0; g < n; g++) {
-        if (ek[g] <= 0.3) continue;
-        if (g === 0 || tl[g - 1].s !== tl[g].s || ek[g - 1] <= 0.3) x.moveTo(tl[g].x, tl[g].y);
-        else x.lineTo(tl[g].x, tl[g].y);
-      }
-      x.stroke();
-
-      // 色带先用不透明的颜色画在离屏画布上，再整体半透明贴上去，接缝处不会发深
-      var pad = bw * 6 + 4;
+      var pad = W * 2 + GLOW * 4;
       var bx = Math.max(0, Math.floor(minX - pad)), by = Math.max(0, Math.floor(minY - pad));
       var bx2 = Math.min(w, Math.ceil(maxX + pad)), by2 = Math.min(h, Math.ceil(maxY + pad));
       if (bx2 > bx && by2 > by) {
@@ -1059,20 +1042,43 @@
         y.clearRect(bx, by, bx2 - bx, by2 - by);
         y.lineCap = "round";
         y.lineJoin = "round";
-        for (var c = 0; c < 6; c++) {
-          var off = (c - 2.5) * bw;
-          y.strokeStyle = rgba(BANDS[c], 1);
+
+        // 两遍：外面一圈饱和的彩色，里面一道更亮的芯，像荧光笔
+        for (var pass = 0; pass < 2; pass++) {
           for (var j = 1; j < n; j++) {
             var p = tl[j - 1], q = tl[j];
-            if (p.s !== q.s || ek[j] <= 0) continue;
-            y.lineWidth = bw * 1.25 * ek[j];
+            if (p.s !== q.s || ek[j] <= 0.02) continue;
+            // 用相邻中点做二次曲线，鼠标移动很快时线条也是圆滑的
+            var r = j + 1 < n && tl[j + 1].s === q.s ? tl[j + 1] : q;
+            var o = j > 1 && tl[j - 2].s === p.s;
+            var sx = o ? (p.x + q.x) / 2 : p.x, sy = o ? (p.y + q.y) / 2 : p.y;
+            var ex = (q.x + r.x) / 2, ey = (q.y + r.y) / 2;
+            var e = ek[j];
+            y.strokeStyle = pass ? hsl(q.h, 100, 88) : hsl(q.h, 92, 62);
+            y.lineWidth = (pass ? W * 0.38 : W) * (0.15 + 0.85 * e);
             y.beginPath();
-            y.moveTo(p.x + nx[j - 1] * off * ek[j - 1], p.y + ny[j - 1] * off * ek[j - 1]);
-            y.lineTo(q.x + nx[j] * off * ek[j], q.y + ny[j] * off * ek[j]);
+            y.moveTo(sx, sy);
+            y.quadraticCurveTo(q.x, q.y, ex, ey);
             y.stroke();
           }
         }
-        x.globalAlpha = 0.82;
+
+        // 光晕：把笔画缩成很小的一张图，再放大叠上去，自然就糊开了
+        var gw = Math.max(1, Math.ceil(w / GLOW)), gh = Math.max(1, Math.ceil(h / GLOW));
+        var gc = this.glowCanvas || (this.glowCanvas = document.createElement("canvas"));
+        if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
+        var gx = this.glowCtx || (this.glowCtx = gc.getContext("2d"));
+        var gbx = Math.floor(bx / GLOW), gby = Math.floor(by / GLOW);
+        var gbw = Math.ceil(bx2 / GLOW) - gbx, gbh = Math.ceil(by2 / GLOW) - gby;
+        gx.clearRect(gbx, gby, gbw, gbh);
+        gx.drawImage(tc, gbx * GLOW * sc, gby * GLOW * sc, gbw * GLOW * sc, gbh * GLOW * sc, gbx, gby, gbw, gbh);
+        x.globalCompositeOperation = "lighter";
+        x.globalAlpha = 1;
+        x.drawImage(gc, gbx, gby, gbw, gbh, gbx * GLOW, gby * GLOW, gbw * GLOW, gbh * GLOW);
+        x.globalAlpha = 0.5;   // 再叠一层更宽更淡的，光晕边缘更柔
+        x.drawImage(gc, gbx, gby, gbw, gbh, gbx * GLOW - 6, gby * GLOW - 6, gbw * GLOW + 12, gbh * GLOW + 12);
+        x.globalCompositeOperation = "source-over";
+        x.globalAlpha = 0.95;
         x.drawImage(tc, bx * sc, by * sc, (bx2 - bx) * sc, (by2 - by) * sc, bx, by, bx2 - bx, by2 - by);
         x.globalAlpha = 1;
       }
@@ -1083,17 +1089,15 @@
     for (var m = 0; m < this.sparks.length; m++) {
       var sp = this.sparks[m], age = (now - sp.t) / 0.9, al = age < 0.2 ? age / 0.2 : 1 - (age - 0.2) / 0.8;
       if (al <= 0) continue;
-      var r = sp.s * (0.6 + 0.4 * al);
+      var rr = sp.s * (0.6 + 0.4 * al);
       x.globalAlpha = al * 0.9;
-      x.fillStyle = rgba(sp.c, 1);
+      x.fillStyle = sp.c;
       x.beginPath();
-      x.moveTo(sp.x, sp.y - r); x.lineTo(sp.x + r * 0.22, sp.y); x.lineTo(sp.x, sp.y + r); x.lineTo(sp.x - r * 0.22, sp.y);
+      x.moveTo(sp.x, sp.y - rr); x.lineTo(sp.x + rr * 0.22, sp.y); x.lineTo(sp.x, sp.y + rr); x.lineTo(sp.x - rr * 0.22, sp.y);
       x.closePath(); x.fill();
       x.beginPath();
-      x.moveTo(sp.x - r, sp.y); x.lineTo(sp.x, sp.y + r * 0.22); x.lineTo(sp.x + r, sp.y); x.lineTo(sp.x, sp.y - r * 0.22);
+      x.moveTo(sp.x - rr, sp.y); x.lineTo(sp.x, sp.y + rr * 0.22); x.lineTo(sp.x + rr, sp.y); x.lineTo(sp.x, sp.y - rr * 0.22);
       x.closePath(); x.fill();
-      x.fillStyle = "#ffffff";
-      x.beginPath(); x.arc(sp.x, sp.y, r * 0.18, 0, 6.283); x.fill();
     }
     x.restore();
   };

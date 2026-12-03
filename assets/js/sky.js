@@ -1060,7 +1060,7 @@
 
   Sky.prototype.drawTrail = function (x) {
     var tl = this.trail, n = tl.length, now = this.t, w = this.w, h = this.h;
-    var W = this.w < 700 ? 9 : 11;
+    var W = this.w < 700 ? 18 : 22;
     x.save();
     if (n > 1) {
       // 按笔画分组，算出每个点的新旧程度

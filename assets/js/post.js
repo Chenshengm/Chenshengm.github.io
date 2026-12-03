@@ -35,7 +35,7 @@
   function renderHead(minutes) {
     $("post-head").innerHTML =
       '<p class="post-diaryline">' +
-      '<time datetime="' + esc(post.date) + '">' + esc(X.blogDate(post.date)) + "</time>" +
+      '<time datetime="' + esc(post.date) + '">' + esc(post.date.replace(/-/g, "/")) + "</time>" +
       (minutes ? "<span>约 " + minutes + " 分钟读完</span>" : "") +
       "</p>" +
       '<h1 class="post-title">' + esc(post.title) + "</h1>" +

@@ -91,16 +91,23 @@ window.SITE = {
     {
       slug: "alternate-reality-games",
       title: "你的下一款游戏，又何必是游戏？——ARG",
-      date: "2026-12-03",
+      date: "2023-03-24",
       summary: "从《孔明の罠》里一闪而过的线索，到我在 Phigros 娱乐赛里解过的三道谜题。",
       tags: ["游戏", "ARG", "Phigros"],
     },
     {
       slug: "who-plays-arcade-games",
       title: "这年头，到底是谁在玩街机啊？",
-      date: "2026-12-03",
+      date: "2023-12-02",
       summary: "连续三个周四，我在西单一家电玩城看到同一台街机前总有人排队。直到自己戴上手套，我才明白舞萌玩家为什么爱「出勤」。",
       tags: ["街机", "舞萌 DX", "音游"],
+    },
+    {
+      slug: "speaking",
+      title: "说话",
+      date: "2022-05-31",
+      summary: "抽奖得来的一颗种子，据说能长成会说话的植物。我把它种在宿舍楼前，每天早上教它说「你好」。",
+      tags: ["短篇小说"],
     },
   ],
 

@@ -56,32 +56,11 @@ window.SITE = {
   // year：年份；tags：技术栈；url：项目主页或仓库
   projects: [
     {
-      title: "晴雨表",
-      year: "2026",
-      description: "一个命令行天气工具，只回答一个问题：出门要不要带伞。",
-      tags: ["Rust", "CLI"],
-      url: "https://github.com/your-github-id/qingyubiao",
-    },
-    {
-      title: "旧信箱",
-      year: "2026",
-      description: "写一封信给一年后的自己，到日子才会寄到你的邮箱。",
-      tags: ["Go", "PostgreSQL", "定时任务"],
-      url: "https://github.com/your-github-id/old-mailbox",
-    },
-    {
-      title: "雾窗",
-      year: "2025",
-      description: "这个网站首页的那扇窗：Canvas 做的雾气、水珠和太阳雨，单独整理成了一个小库。",
-      tags: ["TypeScript", "Canvas"],
-      url: "https://github.com/your-github-id/fog-window",
-    },
-    {
-      title: "小本子",
-      year: "2024",
-      description: "只给自己用的 Markdown 笔记应用，离线优先，打开不到一秒。",
-      tags: ["Tauri", "SQLite"],
-      url: "https://github.com/your-github-id/notebook",
+      title: "exercise",
+      year: "2023",
+      description: "一起刷算法题时留下的 C++ 代码，涵盖二分查找、前缀和与差分、位运算和链表。",
+      tags: ["C++", "算法"],
+      url: "https://github.com/Chenshengm/exercise",
     },
   ],
 

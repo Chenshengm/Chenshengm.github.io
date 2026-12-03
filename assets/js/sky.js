@@ -124,6 +124,8 @@
       el.appendChild(this.g);
       this.fog = document.createElement("canvas");
       this.fctx = this.fog.getContext("2d", { willReadFrequently: true });
+      this.fogTint = document.createElement("canvas");
+      this.tintCtx = this.fogTint.getContext("2d");
       this.fs = 0.5; // 雾层用半分辨率，天然柔和也更省
     }
 
@@ -141,6 +143,8 @@
     this.bow = 0;
     this.bowReveal = 1;
     this.bowCss = -1;
+    this.heroName = document.getElementById("hero-name");
+    this.cloudSprites = new Map();
     this.motes = [];
     this.moteLevel = 0;
     window.Sky.current = this;
@@ -185,8 +189,10 @@
 
   Sky.prototype.setTheme = function (name, silent) {
     var was = this.pal;
-    this.pal = PALETTES[name] || PALETTES.light;
-    var pal = this.pal;
+    var pal = PALETTES[name] || PALETTES.light;
+    if (pal === was) return;
+    this.pal = pal;
+    this.fogDirty = true;
     // 换到「虹」：彩虹从头再画一遍
     if (pal.rainbow && (!was || !was.rainbow) && this.bow < 0.08) this.bowReveal = this.reduce ? 1 : 0;
     if (this.reduce) {
@@ -194,9 +200,7 @@
       if (this.w && pal.rainbow) this.updateMotes(0);
       this.syncCss();
     }
-    this.sprites = [11, 23, 37, 51].map(function (seed) { return makeCloud(pal, seed); });
-    if (this.w) this.buildBow();
-    if (!silent) this.render();
+    if (!silent && this.visible && !document.hidden && !this.running) this.render();
   };
 
   Sky.prototype.resize = function () {
@@ -223,6 +227,9 @@
       }
       this.fog.width = Math.ceil(w * this.fs);
       this.fog.height = Math.ceil(h * this.fs);
+      this.fogTint.width = this.fog.width;
+      this.fogTint.height = this.fog.height;
+      this.fogDirty = true;
       if (old) this.fctx.drawImage(old, 0, 0, this.fog.width, this.fog.height);
       else this.fillFog(1);
     }
@@ -240,11 +247,12 @@
 
   /* ---------- 彩虹：几何固定，预先画好，每帧只调透明度 ---------- */
   Sky.prototype.buildBow = function () {
-    var w = this.w, h = this.h, dpr = this.dpr, g = this.bowGeo, bp = { white: 0, inner: BOW.inner };
+    var w = this.w, h = this.h, g = this.bowGeo, bp = { white: 0, inner: BOW.inner };
     var c = this.bowCanvas || (this.bowCanvas = document.createElement("canvas"));
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    // 彩虹底图只有柔和的色带；弧线前端和笔尖仍在主画布上按屏幕分辨率绘制。
+    c.width = Math.max(1, Math.ceil(w / 2)); c.height = Math.max(1, Math.ceil(h / 2));
     var x = c.getContext("2d");
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.setTransform(c.width / w, 0, 0, c.height / h, 0, 0);
     x.clearRect(0, 0, w, h);
     var cx = g.cx, cy = g.cy, R = g.R, bw = R * 0.075;
 
@@ -300,26 +308,19 @@
     x.save();
     x.globalCompositeOperation = "source-over";
     x.globalAlpha = vis * BOW.alpha;
-    if (e < 1 && x.createConicGradient) {
-      // 从左脚画到右脚
-      var t = this.bowTmp || (this.bowTmp = document.createElement("canvas"));
-      if (t.width !== src.width || t.height !== src.height) { t.width = src.width; t.height = src.height; }
-      var tc = t.getContext("2d"), dpr = this.dpr;
-      tc.setTransform(1, 0, 0, 1, 0, 0);
-      tc.globalCompositeOperation = "copy";
-      tc.drawImage(src, 0, 0);
-      tc.globalCompositeOperation = "destination-in";
-      var cg = tc.createConicGradient(Math.PI * 0.94, g.cx * dpr, g.cy * dpr);
+    if (e < 1) {
+      // 扇形裁剪直接揭开彩虹底图，笔尖沿着弧线前进。
+      var start = Math.PI * 0.94;
       var head = clamp(e * 0.56, 0, 0.56);
-      cg.addColorStop(0, "rgba(0,0,0,1)");
-      cg.addColorStop(Math.max(0, head - 0.05), "rgba(0,0,0,1)");
-      cg.addColorStop(Math.min(0.999, head + 0.002), "rgba(0,0,0,0)");
-      cg.addColorStop(1, "rgba(0,0,0,0)");
-      tc.fillStyle = cg;
-      tc.fillRect(0, 0, t.width, t.height);
-      x.drawImage(t, 0, 0, w, h);
+      var end = start + head * Math.PI * 2;
+      x.save();
+      x.beginPath(); x.moveTo(g.cx, g.cy);
+      x.arc(g.cx, g.cy, g.R * 1.4, start, end);
+      x.closePath(); x.clip();
+      x.drawImage(src, 0, 0, w, h);
+      x.restore();
       // 画笔的笔尖：一小团光沿着弧线走
-      var ang = Math.PI * 0.94 + head * Math.PI * 2 - 0.02;
+      var ang = end - 0.02;
       var R = g.R * 0.965, px = g.cx + Math.cos(ang) * R, py = g.cy + Math.sin(ang) * R;
       x.globalCompositeOperation = "lighter";
       x.globalAlpha = (1 - e) * 0.9 * vis;
@@ -337,10 +338,9 @@
 
   Sky.prototype.syncCss = function () {
     var v = Math.round(this.bow * 100) / 100;
-    if (v === this.bowCss) return;
+    if (!this.heroName || v === this.bowCss) return;
     this.bowCss = v;
-    var root = document.documentElement;
-    root.style.setProperty("--bow", v);
+    this.heroName.style.setProperty("--bow", v);
   };
 
   /* ---------- 光点：雨后空气里浮着的细小水汽，偶尔折出一点颜色 ---------- */
@@ -351,7 +351,7 @@
       this.motes.push({
         x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.5,
         vx: -3 + Math.random() * 6, vy: -(3 + Math.random() * 9), ph: Math.random() * 6.28,
-        sp: 0.6 + Math.random() * 1.8, c: MOTE_HUES[(Math.random() * MOTE_HUES.length) | 0],
+        sp: 0.6 + Math.random() * 1.8, hue: (Math.random() * MOTE_HUES.length) | 0,
         star: Math.random() < 0.18,
       });
     }
@@ -365,20 +365,29 @@
   };
   Sky.prototype.drawMotes = function (x) {
     var L = this.moteLevel, t = this.t;
+    if (!this.moteSprites) {
+      this.moteSprites = MOTE_HUES.map(function (color) {
+        var c = document.createElement("canvas");
+        c.width = c.height = 32;
+        var ctx = c.getContext("2d"), g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        g.addColorStop(0, rgba(color, 1));
+        g.addColorStop(0.35, rgba(color, 0.35));
+        g.addColorStop(1, rgba(color, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 32, 32);
+        return c;
+      });
+    }
     x.save();
     x.globalCompositeOperation = "lighter";
     for (var i = 0; i < this.motes.length; i++) {
       var m = this.motes[i], tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * m.sp + m.ph), 2);
       var a = L * tw * 0.75, R = m.r * 3.2;
-      var g = x.createRadialGradient(m.x, m.y, 0, m.x, m.y, R);
-      g.addColorStop(0, rgba(m.c, a));
-      g.addColorStop(0.35, rgba(m.c, a * 0.35));
-      g.addColorStop(1, rgba(m.c, 0));
-      x.fillStyle = g;
-      x.beginPath(); x.arc(m.x, m.y, R, 0, 6.283); x.fill();
+      x.globalAlpha = a;
+      x.drawImage(this.moteSprites[m.hue], m.x - R, m.y - R, 2 * R, 2 * R);
       if (m.star && tw > 0.75) {
         var s = m.r * 4.5 * (tw - 0.75) * 4;
-        x.strokeStyle = rgba(m.c, a * 0.8);
+        x.strokeStyle = rgba(MOTE_HUES[m.hue], 0.8);
         x.lineWidth = 0.6;
         x.beginPath(); x.moveTo(m.x - s, m.y); x.lineTo(m.x + s, m.y); x.moveTo(m.x, m.y - s); x.lineTo(m.x, m.y + s); x.stroke();
       }
@@ -466,6 +475,7 @@
 
   /* ---------- 雾 ---------- */
   Sky.prototype.fillFog = function (a) {
+    this.fogDirty = true;
     var f = this.fctx;
     f.globalCompositeOperation = "source-over";
     f.globalAlpha = a;
@@ -474,6 +484,7 @@
     f.globalAlpha = 1;
   };
   Sky.prototype.erase = function (x, y, r, k) {
+    this.fogDirty = true;
     var f = this.fctx, s = this.fs;
     x *= s; y *= s; r *= s;
     var g = f.createRadialGradient(x, y, 0, x, y, r);
@@ -526,6 +537,7 @@
       }
     }
     this.fctx.putImageData(patch, left, top);
+    this.fogDirty = true;
   };
 
   /* ---------- 水珠 ---------- */
@@ -739,8 +751,13 @@
     }
 
     // 云
+    var sprites = this.cloudSprites.get(pal);
+    if (!sprites) {
+      sprites = [11, 23, 37, 51].map(function (seed) { return makeCloud(pal, seed); });
+      this.cloudSprites.set(pal, sprites);
+    }
     for (var c = 0; c < this.clouds.length; c++) {
-      var cl = this.clouds[c], spr = this.sprites[cl.sprite];
+      var cl = this.clouds[c], spr = sprites[cl.sprite];
       var cw = spr.width * cl.s * this.scale, ch = spr.height * cl.s * this.scale;
       x.globalAlpha = pal.cloudAlpha * (0.75 + 0.25 * cl.s / 1.3);
       x.drawImage(spr, cl.fx * w - this.par.x * 10 * cl.s, cl.fy * h - this.par.y * 6 * cl.s, cw, ch);
@@ -833,14 +850,19 @@
     var x = this.gctx, w = this.w, h = this.h, pal = this.pal;
     var bv = (this.bowVis || 0) * 0.75;
     x.clearRect(0, 0, w, h);
+    // 遮罩或天色变化时才给半分辨率雾层着色，水珠仍独立逐帧绘制。
+    if (this.fogDirty) {
+      var tint = this.tintCtx;
+      tint.globalCompositeOperation = "copy";
+      tint.drawImage(this.fog, 0, 0);
+      tint.globalCompositeOperation = "source-in";
+      tint.fillStyle = rgba(pal.fog, 1);
+      tint.fillRect(0, 0, this.fog.width, this.fog.height);
+      this.fogDirty = false;
+    }
     x.globalAlpha = pal.fogAlpha;
-    x.drawImage(this.fog, 0, 0, w, h);
+    x.drawImage(this.fogTint, 0, 0, w, h);
     x.globalAlpha = 1;
-    // 只用遮罩的透明度，整层雾每帧统一着色，回雾时不会积累色偏。
-    x.globalCompositeOperation = "source-in";
-    x.fillStyle = rgba(pal.fog, 1);
-    x.fillRect(0, 0, w, h);
-    x.globalCompositeOperation = "source-over";
 
     for (var i = 0; i < this.drops.length; i++) {
       var d = this.drops[i], r = d.r, ry = d.slide ? r * 1.25 : r;

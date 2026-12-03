@@ -76,7 +76,7 @@ body {
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.8s var(--ease-soft), color 0.8s var(--ease-soft);
+  transition: background-color 0.25s var(--ease-soft);
 }
 
 ::selection { background: var(--selection); }
@@ -123,9 +123,6 @@ a { color: inherit; text-decoration: none; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0.45s; }
-/* 切换昼夜时用圆形展开，由 JS 驱动 */
-html.theme-vt::view-transition-old(root),
-html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* ---------- 顶部导航 ---------- */
 .nav {
@@ -1050,7 +1047,6 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
    sky.js 把彩虹在天上的强度写进 --bow（0–1），名字跟着它慢慢染色。
    ============================================================ */
 @property --pan { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 :root {
   --bow: 0;
@@ -1073,25 +1069,10 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   color-scheme: light;
 }
 
-/* 一面被棱镜照到的墙：几团很淡的色光，和一道斜斜的光谱。从主视觉下方慢慢浮出来 */
-[data-theme="rainbow"] main { position: relative; }
-[data-theme="rainbow"] main::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(118deg, transparent 36%, rgba(240, 120, 140, 0.07) 42%, rgba(250, 200, 110, 0.08) 46%,
-      rgba(130, 210, 160, 0.07) 50%, rgba(120, 170, 250, 0.07) 54%, rgba(170, 140, 240, 0.06) 58%, transparent 64%),
-    radial-gradient(38rem 26rem at 90% 14rem, rgba(255, 214, 150, 0.24), transparent 70%),
-    radial-gradient(44rem 30rem at 4% 42%, rgba(150, 190, 255, 0.2), transparent 70%),
-    radial-gradient(40rem 28rem at 78% 78%, rgba(205, 165, 255, 0.16), transparent 70%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18rem, #000 calc(100% - 10rem), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 18rem, #000 calc(100% - 10rem), transparent);
-  animation: prism-in 1.6s var(--ease-soft) both;
+/* 固定的渐变和淡出蒙版合成一张透明纹理，长文章复用同一张底图。 */
+[data-theme="rainbow"] main {
+  background: url("../img/prism-wash.webp") center / 100% 100% no-repeat;
 }
-@keyframes prism-in { from { opacity: 0; } }
 
 /* 名字：透出一层缓慢流动的光谱 */
 .hero-name { transition: text-shadow 1.4s var(--ease-soft); }
@@ -1144,17 +1125,16 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   inset: 0;
   padding: 1.5px;
   border-radius: 50%;
-  background: conic-gradient(from var(--ring), var(--spectrum-soft), #ef9aa5);
+  background: conic-gradient(var(--spectrum-soft), #ef9aa5);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: 0;
   transition: opacity 0.8s;
-  animation: ring-spin 6s linear infinite;
   pointer-events: none;
 }
-[data-theme="rainbow"] .theme-toggle::before { opacity: 1; }
-@keyframes ring-spin { to { --ring: 360deg; } }
+[data-theme="rainbow"] .theme-toggle::before { opacity: 1; animation: ring-spin 6s linear infinite; }
+@keyframes ring-spin { to { transform: rotate(1turn); } }
 
 /* 区块标题下的一小笔光谱 */
 [data-theme="rainbow"] .section-title {

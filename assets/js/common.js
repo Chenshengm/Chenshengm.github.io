@@ -75,24 +75,10 @@
     }
     window.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   }
-  function toggleTheme(e) {
+  function toggleTheme() {
     var next = nextTheme(currentTheme());
+    applyTheme(next);
     window.rememberSiteTheme(next);
-    if (!document.startViewTransition || reduceMotion) return applyTheme(next);
-
-    // 以按钮为圆心，像天色慢慢换过去
-    var r = e.currentTarget.getBoundingClientRect();
-    var x = r.left + r.width / 2, y = r.top + r.height / 2;
-    var end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add("theme-vt");
-    var vt = document.startViewTransition(function () { applyTheme(next); });
-    vt.ready.then(function () {
-      root.animate(
-        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + end + "px at " + x + "px " + y + "px)"] },
-        { duration: 900, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
-      );
-    });
-    vt.finished.finally(function () { root.classList.remove("theme-vt"); });
   }
 
   /* ---------- 导航：滚动后变成磨砂，向下滚动时收起 ---------- */

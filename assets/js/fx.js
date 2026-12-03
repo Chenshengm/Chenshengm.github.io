@@ -170,7 +170,7 @@
   }
 
   document.addEventListener("click", function (event) {
-    if (event.button !== 0 || !event.detail || reduce.matches) return;
+    if (event.button !== 0 || !event.detail || reduce.matches || event.target.closest(".theme-toggle")) return;
     burst(event.clientX, event.clientY);
     // 点在首页的窗上，玻璃上也落一颗水珠
     var sky = window.Sky && window.Sky.current;

@@ -41,6 +41,7 @@
     "阴": CLOUD_MID,
     "小雨": CLOUD_HIGH + '<path d="M8.5 18l-.9 2.4M12.5 18l-.9 2.4M16.5 18l-.9 2.4"/>',
     "太阳雨": SUN_PEEK + CLOUD_HIGH_R + '<path d="M11.5 18.3l-.8 2.2M15.5 18.3l-.8 2.2"/>',
+    "彩虹": '<path d="M3 18a9 9 0 0 1 18 0"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M10 18a2 2 0 0 1 4 0"/>',
     "雪": CLOUD_HIGH + '<circle cx="8.5" cy="19" r=".7"/><circle cx="12.5" cy="20.5" r=".7"/><circle cx="16.5" cy="19" r=".7"/>',
   };
   function weatherIcon(name) {
@@ -53,19 +54,29 @@
   }
 
   /* ---------- 主题 ---------- */
+  // 三种天色依次切换：晴 → 夜 → 虹
+  var THEMES = ["light", "dark", "rainbow"];
+  var THEME_NAME = { light: "晴天", dark: "夜晚", rainbow: "彩虹" };
+  var THEME_COLOR = { light: "#eff3f4", dark: "#17212b", rainbow: "#f3f5fb" };
   function currentTheme() {
-    return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    var t = root.getAttribute("data-theme");
+    return THEMES.indexOf(t) >= 0 ? t : "light";
   }
+  function nextTheme(t) { return THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]; }
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "dark" ? "#17212b" : "#eff3f4");
+    if (meta) meta.setAttribute("content", THEME_COLOR[t]);
     var btn = document.querySelector(".theme-toggle");
-    if (btn) btn.setAttribute("aria-label", t === "dark" ? "切换到晴天" : "切换到夜晚");
+    if (btn) {
+      var label = "现在是" + THEME_NAME[t] + "，切换到" + THEME_NAME[nextTheme(t)];
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", "切换到" + THEME_NAME[nextTheme(t)]);
+    }
     window.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   }
   function toggleTheme(e) {
-    var next = currentTheme() === "dark" ? "light" : "dark";
+    var next = nextTheme(currentTheme());
     window.rememberSiteTheme(next);
     if (!document.startViewTransition || reduceMotion) return applyTheme(next);
 
@@ -138,28 +149,6 @@
       '<div class="footer-row"><ul class="footer-links">' + links + "</ul>" +
       "<small>© " + new Date().getFullYear() + " " + esc(S.name || "") + "</small></div></div>";
   }
-
-  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  document.addEventListener("click", function (event) {
-    if (event.button !== 0 || !event.detail || motionPreference.matches) return;
-    var burst = document.createElement("span");
-    burst.className = "sun-burst";
-    burst.setAttribute("aria-hidden", "true");
-    burst.style.left = event.clientX + "px";
-    burst.style.top = event.clientY + "px";
-    var rotation = Math.random() * Math.PI * 2;
-    for (var i = 0; i < 6; i++) {
-      var angle = rotation + (i + Math.random() * 0.45) * Math.PI / 3;
-      var distance = 17 + Math.random() * 21;
-      var glint = document.createElement("span");
-      glint.style.setProperty("--dx", Math.cos(angle) * distance + "px");
-      glint.style.setProperty("--dy", Math.sin(angle) * distance - 6 + "px");
-      glint.style.setProperty("--size", 2.5 + Math.random() * 2.5 + "px");
-      burst.appendChild(glint);
-    }
-    document.body.appendChild(burst);
-    setTimeout(function () { burst.remove(); }, 650);
-  });
 
   window.XQT = {
     esc: esc,

@@ -1042,24 +1042,161 @@ html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: norm
   .scroll-cue svg { display: block; width: 1.35rem; height: 1.35rem; }
 }
 
-.sun-burst {
-  position: fixed;
-  z-index: 100;
+/* ============================================================
+   第三种天色：虹
+   雨刚停，天被洗得很干净。页面像一面被棱镜照到的白墙，
+   光谱只落在少数几个地方：名字、导航下沿、标题下的一小笔、悬停的光。
+   sky.js 把彩虹在天上的强度写进 --bow（0–1），名字跟着它慢慢染色。
+   ============================================================ */
+@property --pan { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ring { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root {
+  --bow: 0;
+  --spectrum: #d65a6c, #e5893c, #cfa52a, #3f9f71, #3f7fc6, #7b5cc4;
+  --spectrum-soft: #ef9aa5, #f3b884, #ecd27e, #8fd0a9, #8fb8ea, #b9a2ea;
+}
+
+[data-theme="rainbow"] {
+  --paper: #f3f5fb;        /* 珍珠白：带一点点蓝 */
+  --paper-2: #e9edf7;
+  --ink: #283146;          /* 雨后的深蓝墨 */
+  --mist: #69728c;
+  --sky: #a7c4ea;
+  --sun: #e2a043;
+  --sun-soft: rgba(236, 170, 90, 0.18);
+  --line: rgba(40, 49, 70, 0.12);
+  --glass: rgba(243, 245, 251, 0.74);
+  --code-bg: #eaeef8;
+  --selection: rgba(150, 120, 220, 0.24);
+  color-scheme: light;
+}
+
+/* 一面被棱镜照到的墙：几团很淡的色光，和一道斜斜的光谱。从主视觉下方慢慢浮出来 */
+[data-theme="rainbow"] main { position: relative; }
+[data-theme="rainbow"] main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 36%, rgba(240, 120, 140, 0.07) 42%, rgba(250, 200, 110, 0.08) 46%,
+      rgba(130, 210, 160, 0.07) 50%, rgba(120, 170, 250, 0.07) 54%, rgba(170, 140, 240, 0.06) 58%, transparent 64%),
+    radial-gradient(38rem 26rem at 90% 14rem, rgba(255, 214, 150, 0.24), transparent 70%),
+    radial-gradient(44rem 30rem at 4% 42%, rgba(150, 190, 255, 0.2), transparent 70%),
+    radial-gradient(40rem 28rem at 78% 78%, rgba(205, 165, 255, 0.16), transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18rem, #000 calc(100% - 10rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18rem, #000 calc(100% - 10rem), transparent);
+  animation: prism-in 1.6s var(--ease-soft) both;
+}
+@keyframes prism-in { from { opacity: 0; } }
+
+/* 名字：透出一层缓慢流动的光谱 */
+.hero-name { transition: text-shadow 1.4s var(--ease-soft); }
+.hero-name .ch {
+  background-image: linear-gradient(100deg, var(--spectrum), #d65a6c);
+  background-size: 34rem 100%;
+  background-repeat: repeat-x;
+  background-position: calc(var(--ox, 0px) - var(--pan)) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+[data-theme="rainbow"] .hero-name {
+  text-shadow: 0 0 40px transparent, 0 0 2px transparent;
+  animation: bow-pan 14s linear infinite;
+}
+[data-theme="rainbow"] .hero-name .ch {
+  color: color-mix(in oklab, var(--ink) calc(100% - var(--bow) * 80%), transparent);
+}
+@keyframes bow-pan { to { --pan: 34rem; } }
+
+/* 导航下沿一道细细的光谱 */
+.nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 4%, var(--spectrum-soft), transparent 96%);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 1.2s var(--ease-soft), transform 1.4s var(--ease-out);
   pointer-events: none;
 }
-.sun-burst > span {
+[data-theme="rainbow"] .nav::after { opacity: 0.95; transform: none; }
+
+/* 主题按钮：晴是太阳，夜是月亮，虹是三道弧 */
+.theme-toggle { position: relative; }
+.theme-toggle .t-bow { opacity: 0; transform: translateY(3px) scale(0.7); transform-origin: 12px 17px;
+  transition: opacity 0.4s, transform 0.6s var(--ease-out); }
+.theme-toggle .t-bow path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s var(--ease-out); }
+[data-theme="rainbow"] .theme-toggle .t-core { transform: scale(0); }
+[data-theme="rainbow"] .theme-toggle .t-rays { opacity: 0; transform: rotate(45deg) scale(0.5); }
+[data-theme="rainbow"] .theme-toggle .t-bow { opacity: 1; transform: none; }
+[data-theme="rainbow"] .theme-toggle .t-bow path { stroke-dashoffset: 0; }
+[data-theme="rainbow"] .theme-toggle .t-bow path:nth-child(2) { transition-delay: 0.12s; }
+[data-theme="rainbow"] .theme-toggle .t-bow path:nth-child(3) { transition-delay: 0.24s; }
+/* 虹的时候，按钮外面有一圈慢慢转的光 */
+.theme-toggle::before {
+  content: "";
   position: absolute;
-  width: var(--size);
-  height: var(--size);
+  inset: 0;
+  padding: 1.5px;
   border-radius: 50%;
-  background: #ffe8a5;
-  box-shadow: 0 0 2px 1px #d5a34f, 0 0 5px #f9d583;
-  animation: scatter-light 580ms ease-out both;
+  background: conic-gradient(from var(--ring), var(--spectrum-soft), #ef9aa5);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.8s;
+  animation: ring-spin 6s linear infinite;
+  pointer-events: none;
 }
-@keyframes scatter-light {
-  from { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); }
-  30% { opacity: 1; }
-  to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
+[data-theme="rainbow"] .theme-toggle::before { opacity: 1; }
+@keyframes ring-spin { to { --ring: 360deg; } }
+
+/* 区块标题下的一小笔光谱 */
+[data-theme="rainbow"] .section-title {
+  background: linear-gradient(90deg, var(--spectrum)) no-repeat 0.1em 100% / 2.4em 2px;
+  padding-bottom: 0.3em;
+}
+
+/* 悬停的光、下划线、进度条都换成光谱 */
+[data-theme="rainbow"] .project-link::before {
+  background: linear-gradient(100deg, transparent 14%, rgba(236, 120, 132, 0.13) 30%, rgba(240, 210, 110, 0.15) 42%,
+    rgba(112, 196, 150, 0.13) 54%, rgba(104, 160, 226, 0.13) 66%, rgba(160, 128, 220, 0.12) 76%, transparent 88%);
+}
+[data-theme="rainbow"] .entry-title,
+[data-theme="rainbow"] .prose a,
+[data-theme="rainbow"] .footer-links a:hover {
+  background-image: linear-gradient(90deg, var(--spectrum));
+}
+[data-theme="rainbow"] .progress { background: linear-gradient(90deg, var(--spectrum)); }
+[data-theme="rainbow"] .scroll-cue span::after { background: linear-gradient(var(--spectrum)); }
+[data-theme="rainbow"] .prose blockquote { border-image: linear-gradient(var(--spectrum-soft)) 1; }
+
+/* 贡献日历：从一点点蓝，到一整片玫瑰色 */
+[data-theme="rainbow"] .contribution-card {
+  --level0: #e6eaf4; --level1: #b7cdf1; --level2: #84c8a6;
+  --level3: #e4ad48; --level4: #d6586c;
+}
+
+/* 页脚那句话也染上光谱 */
+[data-theme="rainbow"] .footer-line {
+  background: linear-gradient(90deg, var(--spectrum));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 点击特效的画布 */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* ---------- 减少动效 ---------- */

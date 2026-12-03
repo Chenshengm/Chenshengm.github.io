@@ -27,6 +27,18 @@
     pointerTarget: hero,
     onWipe: function (d) { if (d > 700) hint.classList.add("is-done"); },
   });
+  initNameSheen();
+
+  /* ---------- 「虹」的天色下，名字会透出一层光谱 ---------- */
+  function initNameSheen() {
+    var spans = nameEl.querySelectorAll(".ch");
+    function measure() {
+      spans.forEach(function (s) { s.style.setProperty("--ox", -s.offsetLeft + "px"); });
+    }
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener("resize", measure);
+  }
 
   /* ---------- 关于 ---------- */
   var about = S.about || {};

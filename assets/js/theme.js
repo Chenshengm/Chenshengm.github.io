@@ -1,4 +1,4 @@
-/* 首次绘制前，按访客当地时间决定天色。手动选择延续到本时段结束。 */
+/* 首次绘制前，按访客当地时间决定天色（晴 / 夜）。手动选择（包括「虹」）延续到本时段结束。 */
 (function () {
   "use strict";
   function nextBoundary(now) {
@@ -18,7 +18,7 @@
   var key = "xqt-theme-session";
   try {
     var saved = JSON.parse(sessionStorage.getItem(key));
-    if (saved && saved.until === nextBoundary(now) && (saved.theme === "light" || saved.theme === "dark")) {
+    if (saved && saved.until === nextBoundary(now) && /^(light|dark|rainbow)$/.test(saved.theme)) {
       theme = saved.theme;
     }
   } catch (e) {}

@@ -19,7 +19,11 @@
   const mute = document.getElementById("music-mute");
   const now = document.getElementById("music-now");
   let current = -1;
-  let autoplayBlocked = false;
+  const touchPlayer = window.matchMedia("(pointer: coarse)").matches;
+  let awaitingGesture = touchPlayer;
+  let buffering = false;
+  let soundChosen = false;
+  let playRequest = 0;
   let previousVolume = 1;
 
   function clock(seconds) {
@@ -37,13 +41,14 @@
     seek.setAttribute("aria-valuetext", position.textContent + " / " + duration.textContent);
   }
   function syncPlayButton() {
-    const playing = !audio.paused && !audio.ended;
+    const failed = !message.hidden || !!audio.error;
+    const playing = !failed && !audio.paused && !audio.ended;
     toggle.classList.toggle("is-playing", playing);
-    toggle.title = playing ? "暂停" : "播放";
+    toggle.title = failed ? "重新播放" : playing ? "暂停" : "播放";
     toggle.setAttribute("aria-label", toggle.title);
     if (current >= 0) {
-      const pending = !audio.error && (autoplayBlocked || (playing && audio.readyState < audio.HAVE_FUTURE_DATA));
-      const state = audio.error ? "无法播放" : pending ? "待播放" : playing ? "正在播放" : audio.ended ? "已结束" : "已暂停";
+      const pending = playing && buffering;
+      const state = failed ? "无法播放" : pending ? "缓冲中" : playing ? "正在播放" : awaitingGesture ? "待播放" : audio.ended ? "已结束" : "已暂停";
       const title = tracks[current].title;
       now.classList.toggle("is-pending", pending);
       now.textContent = playing || pending ? title : title + " · " + state;
@@ -56,7 +61,7 @@
     volume.value = audio.volume;
     if (audio.volume > 0) previousVolume = audio.volume;
     mute.classList.toggle("is-muted", silent);
-    mute.title = silent ? "开启声音" : "静音";
+    mute.title = awaitingGesture ? "播放音乐并开启声音" : silent ? "开启声音" : "静音";
     mute.setAttribute("aria-label", mute.title);
   }
   function placeQueue() {
@@ -78,10 +83,40 @@
     message.hidden = false;
     syncPlayButton();
   }
+  function startPlayback() {
+    const request = ++playRequest;
+    audio.play().catch(error => {
+      if (request !== playRequest || error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") {
+        awaitingGesture = true;
+        buffering = false;
+        syncPlayButton();
+        syncSound();
+      } else showError();
+    });
+  }
+  function loadTrack(track, originalOnly) {
+    audio.replaceChildren();
+    function source(url, type) {
+      const item = document.createElement("source");
+      item.src = url;
+      item.type = type;
+      audio.append(item);
+      return item;
+    }
+    if (touchPlayer && track.mobileSrc && !originalOnly) source(track.mobileSrc, "audio/mp4");
+    const last = source(track.src, "audio/mpeg");
+    last.addEventListener("error", () => {
+      if (last.parentNode === audio) showError();
+    });
+    audio.load();
+  }
   function select(index, play) {
     const track = tracks[index];
+    const changed = current !== index;
+    const retry = !!audio.error || !message.hidden;
     message.hidden = true;
-    if (current !== index || audio.error) {
+    if (changed) {
       if (current >= 0) buttons[current].removeAttribute("aria-current");
       current = index;
       buttons[index].setAttribute("aria-current", "true");
@@ -90,12 +125,22 @@
       cover.hidden = !track.cover;
       if (track.cover) cover.src = track.cover;
       else cover.removeAttribute("src");
-      audio.src = track.src;
-      syncPlayButton();
     }
-    if (play) audio.play().catch(error => {
-      if (current === index && error.name !== "AbortError") showError();
-    });
+    if ((play || !touchPlayer) && (changed || retry || !audio.childElementCount)) {
+      buffering = false;
+      loadTrack(track, retry && !changed);
+    }
+    if (play) startPlayback();
+    syncPlayButton();
+  }
+  function playFromControl(index) {
+    if (!soundChosen || awaitingGesture) {
+      audio.muted = false;
+      soundChosen = true;
+      awaitingGesture = false;
+      syncSound();
+    }
+    select(index, true);
   }
   const buttons = tracks.map((track, index) => {
     const item = document.createElement("li");
@@ -103,7 +148,7 @@
     button.type = "button";
     button.textContent = [track.title, track.artist].filter(Boolean).join(" · ");
     button.addEventListener("click", () => {
-      select(index, true);
+      playFromControl(index);
       setQueue(false, true);
     });
     item.append(button);
@@ -111,11 +156,11 @@
     return button;
   });
   toggle.addEventListener("click", () => {
-    if (audio.paused || audio.ended || audio.error) select(current, true);
+    if (audio.paused || audio.ended || audio.error || !message.hidden) playFromControl(current);
     else audio.pause();
   });
-  document.getElementById("music-prev").addEventListener("click", () => select((current - 1 + tracks.length) % tracks.length, true));
-  document.getElementById("music-next").addEventListener("click", () => select((current + 1) % tracks.length, true));
+  document.getElementById("music-prev").addEventListener("click", () => playFromControl((current - 1 + tracks.length) % tracks.length));
+  document.getElementById("music-next").addEventListener("click", () => playFromControl((current + 1) % tracks.length));
   seek.addEventListener("input", () => {
     if (!seek.disabled) {
       audio.currentTime = seek.valueAsNumber;
@@ -123,13 +168,15 @@
     }
   });
   mute.addEventListener("click", () => {
+    if (awaitingGesture) { playFromControl(current); return; }
+    soundChosen = true;
     const silent = audio.muted || audio.volume === 0;
     if (silent && audio.volume === 0) audio.volume = previousVolume;
     audio.muted = !silent;
-    if (silent && autoplayBlocked) select(current, true);
     syncSound();
   });
   volume.addEventListener("input", () => {
+    soundChosen = true;
     audio.volume = volume.valueAsNumber;
     audio.muted = audio.volume === 0;
   });
@@ -171,10 +218,16 @@
   });
   window.addEventListener("resize", () => { if (!popover.hidden) placeQueue(); });
   audio.addEventListener("error", showError);
+  audio.addEventListener("waiting", () => {
+    buffering = true;
+    syncPlayButton();
+  });
   audio.addEventListener("playing", () => {
-    autoplayBlocked = false;
+    awaitingGesture = false;
+    buffering = false;
     message.hidden = true;
     syncPlayButton();
+    syncSound();
   });
   audio.addEventListener("ended", () => {
     if (current + 1 < tracks.length) select(current + 1, true);
@@ -187,10 +240,5 @@
   player.hidden = false;
   document.getElementById("nav-music").hidden = false;
   syncSound();
-  audio.play().catch(error => {
-    if (error.name === "NotAllowedError") {
-      autoplayBlocked = true;
-      syncPlayButton();
-    } else if (error.name !== "AbortError") showError();
-  });
+  if (!touchPlayer) startPlayback();
 })();

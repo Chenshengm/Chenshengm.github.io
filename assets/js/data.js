@@ -24,25 +24,56 @@ window.SITE = {
     ],
   },
 
-  // 新歌放入 assets/music/，按播放顺序添加到这里。cover（封面）可省略。
+  // 新歌放入 assets/music/，按播放顺序添加。cover 和 mobileSrc（轻量 AAC 版本）可省略。
   playlist: [
     {
       title: "Me",
       artist: "ELECTROCUTICA",
       src: "assets/music/electrocutica-me.mp3",
+      mobileSrc: "assets/music/mobile/electrocutica-me.m4a",
       cover: "assets/music/electrocutica-me.png",
     },
     {
       title: "Calling (feat. marok)",
       artist: "mamomo / MAROK",
       src: "assets/music/mamomo-marok-calling.mp3",
+      mobileSrc: "assets/music/mobile/mamomo-marok-calling.m4a",
       cover: "assets/music/mamomo-marok-calling.jpg",
     },
     {
       title: "Mirage of Mind",
       artist: "ハム / F9",
       src: "assets/music/hamu-f9-mirage-of-mind.mp3",
+      mobileSrc: "assets/music/mobile/hamu-f9-mirage-of-mind.m4a",
       cover: "assets/music/hamu-f9-mirage-of-mind.jpg",
+    },
+    {
+      title: "A tribute to G.W.",
+      artist: "大嶋啓之",
+      src: "assets/music/oshima-a-tribute-to-gw.mp3",
+      mobileSrc: "assets/music/mobile/oshima-a-tribute-to-gw.m4a",
+      cover: "assets/music/oshima-a-tribute-to-gw.jpg",
+    },
+    {
+      title: "水蓮",
+      artist: "削除",
+      src: "assets/music/sakuzyo-suiren.mp3",
+      mobileSrc: "assets/music/mobile/sakuzyo-suiren.m4a",
+      cover: "assets/music/sakuzyo-suiren.jpg",
+    },
+    {
+      title: "雨に祈りを (feat. 木下珠子)",
+      artist: "onoken / 木下珠子",
+      src: "assets/music/onoken-ame-ni-inori-wo.mp3",
+      mobileSrc: "assets/music/mobile/onoken-ame-ni-inori-wo.m4a",
+      cover: "assets/music/onoken-ame-ni-inori-wo.jpg",
+    },
+    {
+      title: "Monochrome Re.Surgence",
+      artist: "Feryquitous / F9",
+      src: "assets/music/feryquitous-f9-monochrome-resurgence.mp3",
+      mobileSrc: "assets/music/mobile/feryquitous-f9-monochrome-resurgence.m4a",
+      cover: "assets/music/feryquitous-f9-monochrome-resurgence.jpg",
     },
   ],
 

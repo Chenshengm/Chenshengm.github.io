@@ -18,6 +18,17 @@
   const mode = document.getElementById("music-mode");
   const mute = document.getElementById("music-mute");
   const now = document.getElementById("music-now");
+  const navMusic = document.getElementById("nav-music");
+  const transport = navMusic.querySelector(".nav-transport");
+  // 两处控件调用同一播放器，连播放失败后的重试行为也保持一致。
+  for (const id of ["music-prev", "music-toggle", "music-next"]) {
+    const original = document.getElementById(id);
+    const button = original.cloneNode(true);
+    button.id = "nav-" + id;
+    button.addEventListener("click", () => original.click());
+    transport.append(button);
+  }
+  const navToggle = document.getElementById("nav-music-toggle");
   let current = -1;
   const touchPlayer = window.matchMedia("(pointer: coarse)").matches;
   let awaitingGesture = touchPlayer;
@@ -43,9 +54,11 @@
   function syncPlayButton() {
     const failed = !message.hidden || !!audio.error;
     const playing = !failed && !audio.paused && !audio.ended;
-    toggle.classList.toggle("is-playing", playing);
-    toggle.title = failed ? "重新播放" : playing ? "暂停" : "播放";
-    toggle.setAttribute("aria-label", toggle.title);
+    for (const button of [toggle, navToggle]) {
+      button.classList.toggle("is-playing", playing);
+      button.title = failed ? "重新播放" : playing ? "暂停" : "播放";
+      button.setAttribute("aria-label", button.title);
+    }
     if (current >= 0) {
       const pending = playing && buffering;
       const state = failed ? "无法播放" : pending ? "缓冲中" : playing ? "正在播放" : awaitingGesture ? "待播放" : audio.ended ? "已结束" : "已暂停";
@@ -238,7 +251,7 @@
   audio.muted = true;
   select(0, false);
   player.hidden = false;
-  document.getElementById("nav-music").hidden = false;
+  navMusic.hidden = false;
   syncSound();
   if (!touchPlayer) startPlayback();
 })();

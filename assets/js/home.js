@@ -106,24 +106,24 @@
 
   /* ---------- 公共部分 ---------- */
   X.renderFooter();
-  X.loadViewCounts();
-  X.initNav({ solidAfter: function () { return hero.offsetHeight - 80; } });
+
+  X.initNav({ solidAfter: function () { return document.body.classList.contains("page-post") ? 40 : hero.offsetHeight - 80; } });
   X.initReveal();
 
   // 当前所在区块，导航里亮一个小太阳
-  var links = document.querySelectorAll('.nav-links a[href^="#"]');
+  var links = document.querySelectorAll('.nav-links a[href*="#"]');
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
+        if (!en.isIntersecting || document.body.classList.contains("page-post")) return;
         links.forEach(function (a) {
-          a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false");
+          a.setAttribute("aria-current", a.hash === "#" + en.target.id ? "true" : "false");
         });
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     ["about", "projects", "diary"].forEach(function (id) { io.observe($(id)); });
     new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) links.forEach(function (a) { a.setAttribute("aria-current", "false"); });
+      if (en[0].isIntersecting && document.body.classList.contains("page-home")) links.forEach(function (a) { a.setAttribute("aria-current", "false"); });
     }, { threshold: 0.6 }).observe(hero);
   }
 })();

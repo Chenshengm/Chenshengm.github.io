@@ -4,65 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>博客｜Chenshengm</title>
-  <meta name="description" content="Chenshengm的博客">
-  <meta name="theme-color" content="#eff3f4">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/fonts/lxgw-wenkai-screen/result.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=9ebc294449">
-  <script src="assets/js/theme.js?v=ccbc14d784"></script>
+  <script>
+    // 独立打开文章也从共用页面启动，保留文章参数和锚点。
+    const entry = new URL("./", location.href);
+    entry.search = location.search;
+    if (!entry.searchParams.has("p")) entry.searchParams.set("p", "");
+    entry.hash = location.hash;
+    location.replace(entry.href);
+  </script>
 </head>
-<body class="page-post">
-  <a class="skip" href="#main">跳到正文</a>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="./" aria-label="Chenshengm，回到首页">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="var(--sun)"/><path d="M21 15s-3.6 4.4-3.6 6.9a3.6 3.6 0 0 0 7.2 0C24.6 19.4 21 15 21 15z" fill="var(--sky)"/></svg>
-        <span class="brand-text">Chenshengm</span>
-      </a>
-      <nav aria-label="主导航">
-        <ul class="nav-links">
-          <li><a href="./#about">关于</a></li>
-          <li><a href="./#projects">项目</a></li>
-          <li><a href="./#diary" aria-current="true">博客</a></li>
-          <li>
-            <button class="theme-toggle" type="button" aria-label="切换昼夜">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <mask id="tm"><rect width="24" height="24" fill="#fff"/><circle class="t-mask-c" cx="24" cy="2" r="7" fill="#000"/></mask>
-                <circle class="t-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#tm)"/>
-                <g class="t-rays" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 2v1.6M12 20.4V22M2 12h1.6M20.4 12H22M4.9 4.9l1.1 1.1M18 18l1.1 1.1M4.9 19.1L6 18M18 6l1.1-1.1"/></g>
-                <g class="t-bow" stroke-width="2" stroke-linecap="round" fill="none">
-                  <path d="M2.8 17.5a9.2 9.2 0 0 1 18.4 0" stroke="#e46a79" pathLength="1"/>
-                  <path d="M6 17.5a6 6 0 0 1 12 0" stroke="#eab54a" pathLength="1"/>
-                  <path d="M9.2 17.5a2.8 2.8 0 0 1 5.6 0" stroke="#5b93dc" pathLength="1"/>
-                </g>
-              </svg>
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <div class="post-sky sky" id="sky" aria-hidden="true"></div>
-
-  <main id="main">
-    <article>
-      <header class="post-head" id="post-head"></header>
-      <div class="prose" id="prose"></div>
-    </article>
-    <div class="post-end" id="post-end" hidden></div>
-  </main>
-
-  <footer class="footer" id="footer"></footer>
-
-  <script src="assets/js/data.js?v=eccad5610d"></script>
-  <script src="assets/js/common.js?v=8bc3ddd9f8"></script>
-  <script src="assets/js/sky.js?v=3040d15ce0"></script>
-  <script src="assets/vendor/marked.umd.js"></script>
-  <script src="assets/vendor/highlight.min.js"></script>
-  <script src="assets/js/post.js?v=66adeffb23"></script>
-  <script src="assets/js/fx.js?v=d0f7020471"></script>
-</body>
+<body><a href="./#diary">回到博客列表</a></body>
 </html>

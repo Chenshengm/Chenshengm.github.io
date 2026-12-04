@@ -150,7 +150,7 @@
     this.bow = 0;
     this.bowReveal = 1;
     this.bowCss = -1;
-    this.heroName = document.getElementById("hero-name");
+    this.heroName = this.hasGlass ? document.getElementById("hero-name") : null;
     this.cloudSprites = new Map();
     this.motes = [];
     this.moteLevel = 0;

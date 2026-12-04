@@ -183,6 +183,7 @@
       }).catch(function () { show(target, "浏览量"); });
     }
 
+    if (postSlug) return;
     var entries = document.querySelectorAll("#diary-list .entry");
     if (!entries.length) return;
     if (!window.IntersectionObserver) return entries.forEach(readEntry);

@@ -11,7 +11,7 @@
   <meta property="og:description" content="写代码，也写一点关于天气的心事。">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts/lxgw-wenkai-screen/result.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=9ebc294449">
+  <link rel="stylesheet" href="assets/css/style.css?v=2f623d9800">
   <script src="assets/js/theme.js?v=ccbc14d784"></script>
 </head>
 <body class="page-home">
@@ -19,7 +19,7 @@
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#top" aria-label="Chenshengm，回到顶部">
+      <a class="brand" href="./#top" aria-label="Chenshengm，回到顶部">
         <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="var(--sun)"/><path d="M21 15s-3.6 4.4-3.6 6.9a3.6 3.6 0 0 0 7.2 0C24.6 19.4 21 15 21 15z" fill="var(--sky)"/></svg>
         <span class="brand-text">Chenshengm</span>
       </a>
@@ -31,13 +31,14 @@
             <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
           </svg>
         </button>
-        <a id="music-now" href="#music-player" aria-live="polite"></a>
+        <a id="music-now" href="./#music-player" aria-live="polite"></a>
+        <div class="nav-transport music-actions" role="group" aria-label="音乐控制"></div>
       </div>
       <nav aria-label="主导航">
         <ul class="nav-links">
-          <li><a href="#about">关于</a></li>
-          <li><a href="#projects">项目</a></li>
-          <li><a href="#diary">博客</a></li>
+          <li><a href="./#about">关于</a></li>
+          <li><a href="./#projects">项目</a></li>
+          <li><a href="./#diary">博客</a></li>
           <li>
             <button class="theme-toggle" type="button" aria-label="切换昼夜">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -57,6 +58,9 @@
     </div>
   </header>
 
+  <div class="post-view progress" id="progress" aria-hidden="true"></div>
+  <div class="post-view post-sky sky" id="post-sky" aria-hidden="true"></div>
+
   <section class="hero" id="top">
     <div class="sky" id="sky" aria-hidden="true"></div>
     <div class="wrap hero-text">
@@ -65,13 +69,13 @@
       <p class="hero-tagline" id="hero-tagline"></p>
     </div>
     <p class="hero-hint" id="hero-hint" aria-hidden="true">移动鼠标，擦一擦窗上的雾</p>
-    <a class="scroll-cue" href="#about" aria-label="向下进入关于我">
+    <a class="scroll-cue" href="./#about" aria-label="向下进入关于我">
       <span aria-hidden="true"></span>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
     </a>
   </section>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="wrap">
         <div class="section-head" data-reveal>
@@ -161,16 +165,27 @@
         <div id="diary-list"></div>
       </div>
     </section>
+    <div class="post-view">
+      <article>
+        <header class="post-head" id="post-head"></header>
+        <div class="prose" id="prose"></div>
+      </article>
+      <div class="post-end" id="post-end" hidden></div>
+    </div>
   </main>
 
   <footer class="footer" id="footer"></footer>
 
-  <script src="assets/js/data.js?v=eccad5610d"></script>
-  <script src="assets/js/common.js?v=8bc3ddd9f8"></script>
-  <script src="assets/js/sky.js?v=3040d15ce0"></script>
-  <script src="assets/js/home.js?v=da8a97790c"></script>
-  <script src="assets/js/music.js?v=b05ed95128"></script>
+  <script src="assets/js/data.js?v=8c7f523342"></script>
+  <script src="assets/js/common.js?v=c3603c0f03"></script>
+  <script src="assets/js/sky.js?v=490a1404cc"></script>
+  <script src="assets/js/home.js?v=e1b0c18fbc"></script>
+  <script src="assets/js/music.js?v=1b572a653b"></script>
   <script src="assets/js/contributions.js"></script>
+  <script src="assets/vendor/marked.umd.js"></script>
+  <script src="assets/vendor/highlight.min.js"></script>
+  <script src="assets/js/post.js?v=ac82390f4f"></script>
+  <script src="assets/js/navigation.js?v=21dc602662"></script>
   <script src="assets/js/fx.js?v=d0f7020471"></script>
 </body>
 </html>

@@ -461,12 +461,13 @@
           self.last = null;
           return;
         }
+        if (e.type === "touchmove" && e.cancelable) e.preventDefault();
         var t = e.touches[0];
         var r = self.el.getBoundingClientRect();
         self.wipeTo(t.clientX - r.left, t.clientY - r.top, self.brush * 0.9, e.type === "touchstart");
       };
       host.addEventListener("touchstart", touch, { passive: true });
-      host.addEventListener("touchmove", touch, { passive: true });
+      host.addEventListener("touchmove", touch, { passive: false });
       host.addEventListener("touchend", function () { self.last = null; }, { passive: true });
       host.addEventListener("touchcancel", function () { self.last = null; }, { passive: true });
     }

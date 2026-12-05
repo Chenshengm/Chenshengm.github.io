@@ -2,7 +2,7 @@
 
 12月5日是本人使用claude一个月纪念。这是我封了五个号，并询问了许多人，准备近一个月，集大成智慧总结出的经验。本文主要使用Codex撰写，并提供了让agent一键部署的提示词。
 
-![Claude 使用心得总览：Q 版井芹仁菜分别展示纯净且固定的 IP、浏览器与终端及登录的隔离环境，以及订阅时的 KYC 身份验证和礼品卡支付。](images/claude/claude-use-overview.png)
+![Claude 使用心得总览：Q 版井芹仁菜分别展示纯净且固定的 IP、浏览器与终端及登录的隔离环境，以及订阅时的 KYC 身份验证和礼品卡支付。](images/claude/claude-use-overview.webp)
 
 ## 自建固定IP节点
 

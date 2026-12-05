@@ -461,13 +461,12 @@
           self.last = null;
           return;
         }
-        if (e.type === "touchmove" && e.cancelable) e.preventDefault();
         var t = e.touches[0];
         var r = self.el.getBoundingClientRect();
         self.wipeTo(t.clientX - r.left, t.clientY - r.top, self.brush * 0.9, e.type === "touchstart");
       };
       host.addEventListener("touchstart", touch, { passive: true });
-      host.addEventListener("touchmove", touch, { passive: false });
+      host.addEventListener("touchmove", touch, { passive: true });
       host.addEventListener("touchend", function () { self.last = null; }, { passive: true });
       host.addEventListener("touchcancel", function () { self.last = null; }, { passive: true });
     }
@@ -1165,4 +1164,30 @@
   };
 
   window.Sky = Sky;
+  const hero = document.getElementById("sky");
+  const article = document.getElementById("post-sky");
+  const skies = new Map();
+  function activate(el) {
+    if (!skies.has(el)) {
+      const options = el === hero ? {
+        glass: true, intro: true, pointerTarget: document.getElementById("top"),
+        onWipe: function (distance) {
+          if (distance > 700) document.getElementById("hero-hint").classList.add("is-done");
+        }
+      } : { glass: false };
+      skies.set(el, new Sky(el, options));
+    }
+    Sky.current = skies.get(el);
+  }
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) activate(entry.target); });
+    });
+    observer.observe(hero);
+    observer.observe(article);
+  } else {
+    const activatePage = () => activate(document.body.classList.contains("page-post") ? article : hero);
+    activatePage();
+    new MutationObserver(activatePage).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
 })();

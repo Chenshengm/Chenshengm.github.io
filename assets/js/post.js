@@ -7,6 +7,23 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var posts = (S.posts || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var libraries = new Map();
+  function loadLibrary(filename) {
+    if (!libraries.has(filename)) {
+      libraries.set(filename, new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "assets/vendor/" + filename;
+        script.onload = resolve;
+        script.onerror = function () {
+          libraries.delete(filename);
+          script.remove();
+          reject(new Error("Could not load " + filename));
+        };
+        document.head.appendChild(script);
+      }));
+    }
+    return libraries.get(filename);
+  }
 
   X.renderPost = function (slug, signal) {
     $("post-head").replaceChildren();
@@ -45,27 +62,31 @@
     }
     renderHead();
 
-    return fetch("posts/" + slug + ".md", { cache: "no-cache", signal: signal })
+    var markdown = fetch("posts/" + slug + ".md", { cache: "no-cache", signal: signal })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         return r.text();
-      })
-      .then(function (md) {
+      });
+    return Promise.all([markdown, loadLibrary("marked.umd.js")])
+      .then(function (result) {
+        var md = result[0];
         md = md.replace(/^﻿/, "").replace(/^---[\s\S]*?\n---\s*\n/, ""); // 去掉可能存在的 front matter
         md = md.replace(/^\s*#\s+[^\r\n]+\r?\n/, ""); // 标题已经在页头显示了
         if (signal.aborted) return;
         renderHead(X.readingTime(md));
 
         var prose = $("prose");
-        prose.innerHTML = window.marked.parse(md, { gfm: true, breaks: false });
+        var template = document.createElement("template");
+        template.innerHTML = window.marked.parse(md, { gfm: true, breaks: false });
 
         // 图片相对路径以 posts/ 为准
-        prose.querySelectorAll("img").forEach(function (img) {
+        template.content.querySelectorAll("img").forEach(function (img) {
           var src = img.getAttribute("src") || "";
-          if (!/^(https?:|data:|\/)/.test(src)) img.setAttribute("src", "posts/" + src.replace(/^\.\//, ""));
           img.setAttribute("loading", "lazy");
           img.setAttribute("decoding", "async");
+          if (!/^(https?:|data:|\/)/.test(src)) img.setAttribute("src", "posts/" + src.replace(/^\.\//, ""));
         });
+        prose.replaceChildren(template.content);
         // 外链在新窗口打开
         prose.querySelectorAll("a[href^='http']").forEach(function (a) {
           a.setAttribute("target", "_blank");
@@ -75,10 +96,10 @@
         prose.querySelectorAll("h2, h3").forEach(function (h, i) { if (!h.id) h.id = "s-" + (i + 1); });
         // 代码高亮 + 复制按钮
         var languageLabels = { text: "纯文本", plaintext: "纯文本", powershell: "PowerShell", bash: "Bash", javascript: "JavaScript", js: "JavaScript", python: "Python" };
-        prose.querySelectorAll("pre > code").forEach(function (code) {
+        var blocks = prose.querySelectorAll("pre > code");
+        blocks.forEach(function (code) {
           var source = code.textContent;
           var language = code.className.match(/(?:^|\s)language-([^\s]+)/);
-          if (window.hljs) window.hljs.highlightElement(code);
           var pre = code.parentElement;
           var frame = document.createElement("div");
           frame.className = "code-window";
@@ -118,6 +139,9 @@
           frame.append(bar, pre);
         });
 
+        if (blocks.length) loadLibrary("highlight.min.js").then(function () {
+          if (!signal.aborted) blocks.forEach(function (code) { window.hljs.highlightElement(code); });
+        }).catch(function () { /* 高亮不可用时仍可阅读、复制代码。 */ });
         renderEnd();
         X.loadViewCounts(post.viewCountKey || slug);
       })

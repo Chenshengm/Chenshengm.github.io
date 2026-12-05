@@ -22,19 +22,13 @@
   function setHint() {
     var bow = document.documentElement.getAttribute("data-theme") === "rainbow";
     hint.textContent = bow
-      ? (finePointer ? "移动鼠标，拖出一道彩虹" : "用手指划一划，留下一道彩虹")
-      : (finePointer ? "移动鼠标，擦一擦窗上的雾" : "用手指划一划，擦擦窗户");
+      ? (finePointer ? "移动鼠标，拖出一道彩虹" : "左右轻划，留下一道彩虹")
+      : (finePointer ? "移动鼠标，擦一擦窗上的雾" : "左右轻划，擦擦窗户");
   }
   setHint();
   window.addEventListener("themechange", setHint);
 
   var hero = document.querySelector(".hero");
-  new window.Sky($("sky"), {
-    glass: true,
-    intro: true,
-    pointerTarget: hero,
-    onWipe: function (d) { if (d > 700) hint.classList.add("is-done"); },
-  });
   initNameSheen();
 
   /* ---------- 「虹」的天色下，名字会透出一层光谱 ---------- */

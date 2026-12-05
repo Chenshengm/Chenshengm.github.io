@@ -71,7 +71,7 @@
     }
   });
 
-  const snapshot = fetch("assets/contributions.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
+  let snapshot;
   let generation = 0;
   async function load() {
     const request = ++generation;
@@ -97,6 +97,7 @@
       render(data);
       try { localStorage.setItem(cacheKey, JSON.stringify({asOf: today, data})); } catch {}
     } catch (error) {
+      if (!snapshot) snapshot = fetch("assets/contributions.json", { cache: "no-cache" }).then(r => r.json()).catch(() => null);
       const backup = await snapshot;
       if (request !== generation) return;
       let cached;
@@ -109,5 +110,12 @@
     }
   }
   select.addEventListener("change", load);
-  load();
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!generation) load();
+    }, { rootMargin: "180px" });
+    observer.observe(grid.closest(".contribution-card"));
+  } else load();
 })();

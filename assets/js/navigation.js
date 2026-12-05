@@ -6,10 +6,8 @@
   const indexPath = new URL("index.html", home).pathname;
   const description = document.querySelector('meta[name="description"]');
   const homeDescription = description.content;
-  const homeSky = window.Sky.current;
   const navLinks = document.querySelectorAll(".nav-links a");
   const positions = new Map();
-  let articleSky;
   let active;
   let currentURL = "";
   let homeCounted = false;
@@ -40,12 +38,10 @@
     document.querySelector(".nav").classList.remove("is-hidden");
     navLinks.forEach(link => link.setAttribute("aria-current", String(isPost && link.hash === "#diary")));
     if (isPost) {
-      if (!articleSky) articleSky = new window.Sky(document.getElementById("post-sky"), { glass: false });
-      window.Sky.current = articleSky;
+      if (!url.hash && savedY == null) scrollToRoute(url);
       await window.XQT.renderPost(url.searchParams.get("p") || "", request.signal);
       if (request.signal.aborted) return;
     } else {
-      window.Sky.current = homeSky;
       document.title = window.SITE.name;
       description.content = homeDescription;
       if (!homeCounted) {

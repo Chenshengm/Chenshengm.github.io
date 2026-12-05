@@ -24,6 +24,19 @@
   } catch (e) {}
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.add("js");
+  var desktopFonts = window.matchMedia("(min-width: 641px) and (hover: hover)");
+  function loadDesktopFonts() {
+    if (!desktopFonts.matches || document.getElementById("display-fonts")) return;
+    var link = document.createElement("link");
+    link.id = "display-fonts";
+    link.rel = "stylesheet";
+    link.href = "assets/fonts/lxgw-wenkai-screen/result.css";
+    link.media = desktopFonts.media;
+    document.head.appendChild(link);
+  }
+  loadDesktopFonts();
+  if (desktopFonts.addEventListener) desktopFonts.addEventListener("change", loadDesktopFonts);
+  else desktopFonts.addListener(loadDesktopFonts);
   window.rememberSiteTheme = function (choice) {
     try { sessionStorage.setItem(key, JSON.stringify({ theme: choice, until: nextBoundary(new Date()) })); } catch (e) {}
   };

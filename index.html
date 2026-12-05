@@ -10,11 +10,11 @@
   <meta property="og:title" content="Chenshengm">
   <meta property="og:description" content="写代码，也写一点关于天气的心事。">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/fonts/lxgw-wenkai-screen/result.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=2f623d9800">
-  <script src="assets/js/theme.js?v=ccbc14d784"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=f760c19b1f">
+  <script src="assets/js/theme.js?v=2653116db8"></script>
 </head>
 <body class="page-home">
+  <script>if (new URLSearchParams(location.search).has("p")) document.body.className = "page-post";</script>
   <a class="skip" href="#main">跳到正文</a>
 
   <header class="nav">
@@ -65,7 +65,7 @@
     <div class="sky" id="sky" aria-hidden="true"></div>
     <div class="wrap hero-text">
       <p class="hero-hello" id="hero-hello">你好，我是</p>
-      <h1 class="hero-name" id="hero-name"></h1>
+      <h1 class="hero-name" id="hero-name">Chenshengm</h1>
       <p class="hero-tagline" id="hero-tagline"></p>
     </div>
     <p class="hero-hint" id="hero-hint" aria-hidden="true">移动鼠标，擦一擦窗上的雾</p>
@@ -84,7 +84,7 @@
         <div class="about-grid">
           <div class="about-body" id="about-body" data-reveal></div>
           <aside class="music-player" id="music-player" data-reveal style="--d:2" aria-label="音乐" hidden>
-            <div class="music-art"><img id="music-cover" width="96" height="96" alt="" hidden></div>
+            <div class="music-art"><img id="music-cover" width="96" height="96" alt="" loading="lazy" decoding="async" hidden></div>
             <div class="music-main">
               <div class="music-meta" aria-live="polite">
                 <strong id="music-title"></strong>
@@ -176,16 +176,14 @@
 
   <footer class="footer" id="footer"></footer>
 
-  <script src="assets/js/data.js?v=7862d1ea96"></script>
-  <script src="assets/js/common.js?v=c3603c0f03"></script>
-  <script src="assets/js/sky.js?v=490a1404cc"></script>
-  <script src="assets/js/home.js?v=77c8c981b3"></script>
-  <script src="assets/js/music.js?v=1b572a653b"></script>
-  <script src="assets/js/contributions.js"></script>
-  <script src="assets/vendor/marked.umd.js"></script>
-  <script src="assets/vendor/highlight.min.js"></script>
-  <script src="assets/js/post.js?v=cfe3a1b037"></script>
-  <script src="assets/js/navigation.js?v=21dc602662"></script>
-  <script src="assets/js/fx.js?v=d0f7020471"></script>
+  <script defer src="assets/js/data.js?v=7862d1ea96"></script>
+  <script defer src="assets/js/common.js?v=c3603c0f03"></script>
+  <script defer src="assets/js/home.js?v=0b6208603e"></script>
+  <script defer src="assets/js/post.js?v=5867280431"></script>
+  <script defer src="assets/js/music.js?v=1b572a653b"></script>
+  <script defer src="assets/js/navigation.js?v=cb54649386"></script>
+  <script defer src="assets/js/sky.js?v=61711f60fc"></script>
+  <script defer src="assets/js/contributions.js?v=27608a7f16"></script>
+  <script defer src="assets/js/fx.js?v=8553f1a0d0"></script>
 </body>
 </html>

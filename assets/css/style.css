@@ -1127,8 +1127,15 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (any-pointer: coarse) {
-  .hero { min-height: 0; touch-action: pinch-zoom; }
+  .hero { min-height: 0; touch-action: pan-y pinch-zoom; }
   .hero .sky { touch-action: inherit; }
+  .hero-hello, .hero-name .ch, .hero-tagline, .js [data-reveal] {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
   .hero-hint {
     left: var(--gutter);
     right: calc(var(--gutter) + 3.75rem);

@@ -96,7 +96,7 @@
               '<div class="entry-body"><h4 class="entry-title">' + esc(p.title) + "</h4>" +
               (p.summary ? '<p class="entry-summary">' + esc(p.summary) + "</p>" : "") +
               '<ul class="entry-meta">' + (p.tags || []).map(function (t) { return "<li>#" + esc(t) + "</li>"; }).join("") +
-              '<li data-post-views="' + esc(p.slug) + '" hidden></li></ul>' +
+              '<li data-post-views="' + esc(p.viewCountKey || p.slug) + '" hidden></li></ul>' +
               "</div></a></li>"
             );
           }).join("") + "</ol></div>"

@@ -99,14 +99,16 @@ window.SITE = {
   // date：YYYY-MM-DD
   posts: [
     {
-      slug: "ai_use",
+      slug: "four-years-with-ai",
+      viewCountKey: "ai_use",
       title: "勇闯无人区的四年后，这里已经没有位置了",
       date: "2026-12-05",
       summary: "从数据结构课上反复敲「继续」，到让 AI 自己检查代码，回头看看我从搬运工变成许愿者的四年。",
       tags: ["AI", "使用心得"],
     },
     {
-      slug: "claude-use",
+      slug: "claude-setup-notes",
+      viewCountKey: "claude-use",
       title: "Claude 从注册到使用纯干货心得",
       date: "2026-12-05",
       summary: "用上 Claude 的第一个月，我把固定节点、隔离浏览器、Claude Code 终端和订阅时踩过的坑记了下来。",

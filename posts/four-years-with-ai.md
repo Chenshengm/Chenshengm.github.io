@@ -102,7 +102,7 @@ Codex 上线后，习惯于网页端的我还短暂经历过一段用 GitHub 项
 
 ![好点子生成中](images/claude/image-20261203225022099.png)
 
-除了专业领域外，最让我震撼的是 Claude 的审美，这也是我极其想使用 Claude 的原因。用上 Claude 我费了很大功夫，这段经历写在了[《Claude 从注册到使用纯干货心得》](post.html?p=claude-use)里。
+除了专业领域外，最让我震撼的是 Claude 的审美，这也是我极其想使用 Claude 的原因。用上 Claude 我费了很大功夫，这段经历写在了[《Claude 从注册到使用纯干货心得》](post.html?p=claude-setup-notes)里。
 
 > ![image-20261203222930526](images/claude/image-20261203222930526.png)
 >

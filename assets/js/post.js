@@ -119,7 +119,7 @@
         });
 
         renderEnd();
-        X.loadViewCounts(slug);
+        X.loadViewCounts(post.viewCountKey || slug);
       })
       .catch(function () {
         if (signal.aborted) return;

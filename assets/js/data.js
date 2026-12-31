@@ -87,11 +87,18 @@ window.SITE = {
   // year：年份；tags：技术栈；url：项目主页或仓库
   projects: [
     {
-      title: "exercise",
-      year: "2023",
-      description: "一起刷算法题时留下的 C++ 代码，涵盖二分查找、前缀和与差分、位运算和链表。",
-      tags: ["C++", "算法"],
-      url: "https://github.com/Chenshengm/exercise",
+      title: "SteamPY Price Detector",
+      year: "2026",
+      description: "帮我盯着 SteamPY 上国区游戏激活码的最低价，降到目标价就发邮件提醒。",
+      tags: ["Python", "价格监测"],
+      url: "https://github.com/Chenshengm/steampy-price-detector",
+    },
+    {
+      title: "Research Workflow",
+      year: "2026",
+      description: "我画论文插图用的「橘子海」配色，附离线取色器和绘图示例。",
+      tags: ["Python", "科研绘图"],
+      url: "https://github.com/Chenshengm/Research-Workflow",
     },
   ],
 
